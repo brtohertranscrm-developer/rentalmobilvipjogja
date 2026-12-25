@@ -1,0 +1,101 @@
+---
+import type { FleetItem } from '../lib/api';
+import { formatRupiah } from '../lib/api';
+
+interface Props {
+  item: FleetItem;
+  compact?: boolean;
+}
+
+const { item, compact = false } = Astro.props;
+const isStudioCover = item.image_url.includes('alphard') || item.image_url.includes('hero');
+const detailNote = `${item.seats} Seat • ${item.transmission} • Include: ${item.includes_text} • Exclude: ${item.excludes_text}`;
+---
+
+<article
+  class="fleet-card bg-white border border-line rounded-2xl overflow-hidden flex flex-col h-full shadow-[0_2px_10px_rgba(11,31,58,0.03)]"
+  data-fleet-category={item.category.toLowerCase()}
+>
+  <div class={`relative ${compact ? 'aspect-[4/3] sm:aspect-[16/10]' : 'aspect-[16/10]'} w-full overflow-hidden ${isStudioCover ? 'bg-[#E9ECEF]' : 'bg-white border-b border-line/60'}`}>
+    <img
+      src={item.image_url}
+      alt={`${item.name} — Rental Mobil VIP Jogja`}
+      width="640"
+      height="400"
+      loading="lazy"
+      class={`w-full h-full ${isStudioCover ? 'object-cover' : compact ? 'object-contain p-2 sm:p-3' : 'object-contain p-3'}`}
+    />
+    <span class={`absolute top-2 left-2 sm:top-3 sm:left-3 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full ${compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px]'} font-bold tracking-wide bg-navy text-white`}>
+      {item.category}
+    </span>
+    {item.is_seasonal_price && (
+      <span class={`absolute top-2 right-2 sm:top-3 sm:right-3 px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full ${compact ? 'text-[10px] sm:text-[11px]' : 'text-[11px]'} font-bold bg-gold text-navy`}>
+        High Season
+      </span>
+    )}
+  </div>
+
+  <div class={`${compact ? 'p-3 sm:p-5' : 'p-5'} flex flex-col flex-1`}>
+    <h3 class={`font-display font-bold text-navy leading-snug ${compact ? 'text-sm sm:text-lg line-clamp-1 sm:line-clamp-none' : 'text-lg'}`}>
+      {item.name}
+    </h3>
+    <p class={`text-xs text-slate-body mt-1 line-clamp-2 min-h-[2rem] ${compact ? 'hidden sm:block' : ''}`}>
+      {item.subtitle || `Armada ${item.category} terawat dengan driver profesional.`}
+    </p>
+
+    <div class={`flex items-center flex-wrap gap-1.5 sm:gap-2 ${compact ? 'mt-2 sm:mt-3.5 text-[11px] sm:text-xs' : 'mt-3.5 text-xs'} text-slate-body`}>
+      <span class="inline-flex items-center gap-1 rounded-md bg-mist px-1.5 sm:px-2 py-0.5 sm:py-1 font-medium text-ink">
+        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-navy shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        {item.seats} Seat
+      </span>
+      <span class={`inline-flex items-center rounded-md bg-mist px-2 py-1 font-medium text-ink ${compact ? 'hidden sm:inline-flex' : ''}`}>
+        {item.transmission}
+      </span>
+      {item.year_label && (
+        <span class={`inline-flex items-center rounded-md bg-mist px-2 py-1 font-medium text-slate-body ${compact ? 'hidden sm:inline-flex' : ''}`}>
+          {item.year_label}
+        </span>
+      )}
+    </div>
+
+    <div class={`text-[11.5px] text-slate-body mt-3 pt-3 border-t border-line/80 space-y-0.5 ${compact ? 'hidden sm:block' : ''}`}>
+      <div><strong class="text-ink">Include:</strong> {item.includes_text}</div>
+      <div><strong class="text-ink">Exclude:</strong> {item.excludes_text}</div>
+    </div>
+
+    <!-- Bottom row flushed equally across every card -->
+    <div class={`mt-auto ${compact ? 'pt-2.5 sm:pt-4 gap-2 sm:gap-3' : 'pt-4 gap-3'} flex flex-col`}>
+      <div>
+        <div class="flex items-baseline gap-1 flex-wrap">
+          <span class={`font-display font-extrabold text-navy tabular-nums ${compact ? 'text-[15px] sm:text-xl' : 'text-xl'}`}>
+            {formatRupiah(item.effective_price_12h)}
+          </span>
+          <span class={`font-medium text-slate-body ${compact ? 'text-[10.5px] sm:text-xs' : 'text-xs'}`}>/ 12 jam</span>
+        </div>
+        <div class={`text-[11px] text-slate-body mt-0.5 ${compact ? 'hidden sm:block' : ''}`}>
+          {item.price_note || 'Khusus Dalam Kota'}
+        </div>
+      </div>
+
+      <button
+        type="button"
+        data-open-booking
+        data-booking-source="fleet"
+        data-booking-fleet-id={String(item.id)}
+        data-booking-item={`${item.name} (${formatRupiah(item.effective_price_12h)} / 12 Jam)`}
+        data-booking-meta={detailNote}
+        class={`w-full inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-xl bg-emerald-wa hover:bg-emerald-wa-hover text-white font-semibold ${compact ? 'text-xs sm:text-sm py-2 sm:py-2.5 px-2.5 sm:px-4' : 'text-sm py-2.5 px-4'} transition-colors cursor-pointer whitespace-nowrap`}
+      >
+        <svg class={`${compact ? 'w-3.5 h-3.5 sm:w-4 sm:h-4' : 'w-4 h-4'} shrink-0`} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm5.8 14.06c-.24.69-1.42 1.31-1.97 1.39-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.77 1.27 1.65 2.05 1.13 1.01 2.08 1.32 2.38 1.47.29.15.46.12.63-.07.17-.2.73-.85.93-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39Z" /></svg>
+        {compact ? (
+          <>
+            <span class="sm:hidden">Pesan</span>
+            <span class="hidden sm:inline">Pesan Unit Ini</span>
+          </>
+        ) : (
+          <span>Pesan Unit Ini</span>
+        )}
+      </button>
+    </div>
+  </div>
+</article>

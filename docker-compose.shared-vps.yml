@@ -1,0 +1,58 @@
+name: rentalmobilvipjogja
+
+services:
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      PORT: "8080"
+      DB_PATH: "/app/data/agnibtrans.db"
+      UPLOAD_DIR: "/app/uploads"
+      SEED_MEDIA_DIR: "/app/seed_media"
+      COOKIE_SECURE: "${COOKIE_SECURE:-true}"
+      ALLOWED_ORIGINS: "${ALLOWED_ORIGINS:-https://rentalmobilvipjogja.com,https://www.rentalmobilvipjogja.com}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-admin@rentalmobilvipjogja.com}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}"
+      ADMIN_NAME: "${ADMIN_NAME:-Admin Agni B Trans}"
+      AUTO_SEED: "true"
+      PUBLIC_BASE_URL: "${PUBLIC_SITE_URL:-https://rentalmobilvipjogja.com}"
+    # Bound ONLY to loopback so it never exposes publicly or collides with existing VPS sites
+    ports:
+      - "127.0.0.1:${BACKEND_HOST_PORT:-18080}:8080"
+    volumes:
+      - agni_data:/app/data
+      - agni_uploads:/app/uploads
+    networks:
+      - agni_internal
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "4321"
+      API_INTERNAL_URL: "http://backend:8080"
+      PUBLIC_SITE_URL: "${PUBLIC_SITE_URL:-https://rentalmobilvipjogja.com}"
+    # Bound ONLY to loopback; existing Nginx/Caddy on VPS proxies traffic here
+    ports:
+      - "127.0.0.1:${FRONTEND_HOST_PORT:-14321}:4321"
+    networks:
+      - agni_internal
+
+volumes:
+  agni_data:
+  agni_uploads:
+
+networks:
+  agni_internal:
+    driver: bridge

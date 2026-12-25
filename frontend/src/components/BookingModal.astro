@@ -1,0 +1,240 @@
+---
+import type { SiteSettings } from '../lib/api';
+
+interface Props {
+  site: SiteSettings;
+}
+
+const { site } = Astro.props;
+const waNum = (site.whatsapp_number || '6281329380064').replace(/[^0-9]/g, '');
+---
+
+<dialog
+  id="booking-modal"
+  class="booking-dialog"
+  aria-labelledby="booking-modal-title"
+  data-wa-number={waNum}
+>
+  <div class="p-6 sm:p-7">
+    <div class="flex items-start justify-between gap-4 mb-5">
+      <div>
+        <h2 id="booking-modal-title" class="font-display font-extrabold text-xl text-navy">
+          Form Pemesanan Cepat
+        </h2>
+        <p class="text-xs text-slate-body mt-1">
+          Data Anda akan tercatat &amp; langsung diteruskan ke WhatsApp resmi kami (24 Jam).
+        </p>
+      </div>
+      <button
+        id="booking-modal-close"
+        type="button"
+        aria-label="Tutup form pemesanan"
+        class="w-9 h-9 rounded-lg bg-mist hover:bg-line text-navy grid place-items-center shrink-0 cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="booking-selected-box" class="mb-4 rounded-xl bg-mist border border-line px-4 py-2.5">
+      <div id="booking-selected-pill" class="text-sm font-semibold text-navy">
+        Konsultasi Sewa Mobil / Paket Wisata
+      </div>
+      <div id="booking-selected-meta" class="hidden text-xs text-slate-body mt-1"></div>
+    </div>
+
+    <form id="booking-form" class="space-y-3.5">
+      <input type="hidden" name="source_type" id="bf-source" value="general" />
+      <input type="hidden" name="fleet_id" id="bf-fleet-id" value="" />
+      <input type="hidden" name="package_id" id="bf-package-id" value="" />
+      <input type="hidden" name="item_label" id="bf-item-label" value="" />
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <label class="block text-xs font-semibold text-ink">
+          Nama Lengkap *
+          <input
+            type="text"
+            name="customer_name"
+            required
+            placeholder="Contoh: Budi Santoso"
+            class="mt-1 w-full rounded-lg border border-line px-3 py-2.5 text-sm font-normal focus:outline-none focus:border-navy"
+          />
+        </label>
+        <label class="block text-xs font-semibold text-ink">
+          No. WhatsApp *
+          <input
+            type="tel"
+            name="customer_phone"
+            required
+            placeholder="0812xxxxxxxx"
+            class="mt-1 w-full rounded-lg border border-line px-3 py-2.5 text-sm font-normal focus:outline-none focus:border-navy"
+          />
+        </label>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <label class="block text-xs font-semibold text-ink">
+          Rencana Tanggal
+          <input
+            type="date"
+            name="travel_date"
+            class="mt-1 w-full rounded-lg border border-line px-3 py-2.5 text-sm font-normal focus:outline-none focus:border-navy"
+          />
+        </label>
+        <label class="block text-xs font-semibold text-ink">
+          Durasi / Jumlah Pax
+          <input
+            type="text"
+            name="duration_label"
+            placeholder="Misal: 12 Jam / 2 Hari / 6 pax"
+            class="mt-1 w-full rounded-lg border border-line px-3 py-2.5 text-sm font-normal focus:outline-none focus:border-navy"
+          />
+        </label>
+      </div>
+
+      <label class="block text-xs font-semibold text-ink">
+        Lokasi Penjemputan
+        <input
+          type="text"
+          name="pickup_location"
+          placeholder="Bandara YIA / Stasiun Tugu / Hotel Jogja"
+          class="mt-1 w-full rounded-lg border border-line px-3 py-2.5 text-sm font-normal focus:outline-none focus:border-navy"
+        />
+      </label>
+
+      <label class="block text-xs font-semibold text-ink">
+        Catatan Tambahan
+        <textarea
+          name="notes"
+          rows="2"
+          placeholder="Tujuan wisata, permintaan khusus, dll."
+          class="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm font-normal focus:outline-none focus:border-navy"
+        ></textarea>
+      </label>
+
+      <div id="bf-error" class="hidden rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-3 py-2"></div>
+
+      <button
+        type="submit"
+        id="bf-submit"
+        class="w-full rounded-xl bg-emerald-wa hover:bg-emerald-wa-hover text-white font-bold py-3 px-4 text-sm transition-colors cursor-pointer"
+      >
+        Lanjutkan ke WhatsApp
+      </button>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  const modal = document.getElementById('booking-modal') as HTMLDialogElement | null;
+  const closeBtn = document.getElementById('booking-modal-close');
+  const form = document.getElementById('booking-form') as HTMLFormElement | null;
+  const pill = document.getElementById('booking-selected-pill');
+  const metaBox = document.getElementById('booking-selected-meta');
+  const errBox = document.getElementById('bf-error');
+  const submitBtn = document.getElementById('bf-submit') as HTMLButtonElement | null;
+
+  const srcInput = document.getElementById('bf-source') as HTMLInputElement | null;
+  const fleetInput = document.getElementById('bf-fleet-id') as HTMLInputElement | null;
+  const pkgInput = document.getElementById('bf-package-id') as HTMLInputElement | null;
+  const itemInput = document.getElementById('bf-item-label') as HTMLInputElement | null;
+
+  function openBookingModal(trigger: HTMLElement) {
+    if (!modal) return;
+    const source = trigger.dataset.bookingSource || 'general';
+    const item = trigger.dataset.bookingItem || 'Konsultasi Sewa Mobil / Paket Wisata';
+    const meta = trigger.dataset.bookingMeta || '';
+    const fleetId = trigger.dataset.bookingFleetId || '';
+    const pkgId = trigger.dataset.bookingPackageId || '';
+
+    if (srcInput) srcInput.value = source;
+    if (fleetInput) fleetInput.value = fleetId;
+    if (pkgInput) pkgInput.value = pkgId;
+    if (itemInput) itemInput.value = item;
+    if (pill) pill.textContent = item;
+    if (metaBox) {
+      metaBox.textContent = meta;
+      metaBox.classList.toggle('hidden', !meta);
+    }
+    if (errBox) errBox.classList.add('hidden');
+    modal.showModal();
+  }
+
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as HTMLElement | null)?.closest('[data-open-booking]') as HTMLElement | null;
+    if (trigger) {
+      e.preventDefault();
+      openBookingModal(trigger);
+    }
+  });
+
+  closeBtn?.addEventListener('click', () => modal?.close());
+  modal?.addEventListener('click', (e) => {
+    if (e.target === modal) modal.close();
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form || !modal) return;
+    const fd = new FormData(form);
+    const payload: Record<string, unknown> = {
+      source_type: String(fd.get('source_type') || 'general'),
+      item_label: String(fd.get('item_label') || ''),
+      customer_name: String(fd.get('customer_name') || '').trim(),
+      customer_phone: String(fd.get('customer_phone') || '').trim(),
+      travel_date: String(fd.get('travel_date') || ''),
+      duration_label: String(fd.get('duration_label') || ''),
+      pickup_location: String(fd.get('pickup_location') || ''),
+      notes: String(fd.get('notes') || ''),
+    };
+    const fid = String(fd.get('fleet_id') || '');
+    const pid = String(fd.get('package_id') || '');
+    if (fid) payload.fleet_id = Number(fid);
+    if (pid) payload.package_id = Number(pid);
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Menyiapkan WhatsApp...';
+    }
+    if (errBox) errBox.classList.add('hidden');
+
+    const waFallback = () => {
+      const num = modal.dataset.waNumber || '6281329380064';
+      const lines = [
+        'Halo Agni B Trans Jogja, saya ingin booking:',
+        payload.item_label ? `• Layanan/Unit: ${payload.item_label}` : '',
+        `• Nama: ${payload.customer_name}`,
+        `• No. WA: ${payload.customer_phone}`,
+        payload.travel_date ? `• Tanggal: ${payload.travel_date}` : '',
+        payload.duration_label ? `• Durasi/Pax: ${payload.duration_label}` : '',
+        payload.pickup_location ? `• Lokasi Jemput: ${payload.pickup_location}` : '',
+        payload.notes ? `• Catatan: ${payload.notes}` : '',
+      ].filter(Boolean);
+      return `https://wa.me/${num}?text=${encodeURIComponent(lines.join('\n'))}`;
+    };
+
+    try {
+      const res = await fetch('/api/v1/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan');
+      window.open(data.whatsapp_url || waFallback(), '_blank', 'noopener,noreferrer');
+      form.reset();
+      modal.close();
+    } catch {
+      // Even if API is unreachable briefly, still convert cleanly to WhatsApp
+      window.open(waFallback(), '_blank', 'noopener,noreferrer');
+      modal.close();
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Lanjutkan ke WhatsApp';
+      }
+    }
+  });
+</script>

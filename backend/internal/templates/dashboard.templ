@@ -1,0 +1,110 @@
+package templates
+
+import (
+	"fmt"
+	"rentalmobilvipjogja/backend/internal/models"
+)
+
+templ DashboardPage(stats models.DashboardStats, site models.SiteSettings, leads []models.Lead, csrfToken string, userName string, flashMsg string, flashKind string) {
+	@Layout("Dashboard", "dashboard", csrfToken, userName, flashMsg, flashKind) {
+		<div class="page-header">
+			<div>
+				<h1>Dashboard CMS</h1>
+				<p class="page-subtitle">Kelola katalog armada, harga reguler/musiman, paket tour, dan lead booking WhatsApp.</p>
+			</div>
+			<div class="actions-row">
+				<a href="/admin/fleet" class="btn btn-primary">Kelola Armada</a>
+				<a href="/admin/settings" class="btn btn-gold">Pengaturan &amp; Promo</a>
+			</div>
+		</div>
+
+		<div class="stats-grid">
+			<div class="stat-card">
+				<div class="stat-label">Armada Aktif</div>
+				<div class="stat-value">{ fmt.Sprintf("%d", stats.ActiveFleet) }</div>
+				<div class="stat-meta">dari { fmt.Sprintf("%d", stats.TotalFleet) } total unit</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-label">Paket Wisata Aktif</div>
+				<div class="stat-value">{ fmt.Sprintf("%d", stats.ActivePackages) }</div>
+				<div class="stat-meta">dari { fmt.Sprintf("%d", stats.TotalPackages) } paket tersimpan</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-label">Leads 7 Hari Terakhir</div>
+				<div class="stat-value">{ fmt.Sprintf("%d", stats.LeadsLast7Days) }</div>
+				<div class="stat-meta">Total sepanjang waktu: { fmt.Sprintf("%d", stats.TotalLeads) }</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-label">Mode Harga Saat Ini</div>
+				<div class="stat-value" style="font-size:20px;margin-top:10px;">
+					if stats.SeasonalActive {
+						<span class="badge badge-gold" style="font-size:13px;padding:5px 12px;">High Season / Lebaran</span>
+					} else {
+						<span class="badge badge-green" style="font-size:13px;padding:5px 12px;">Harga Reguler</span>
+					}
+				</div>
+				<div class="stat-meta">Ubah dalam 1 klik di Pengaturan</div>
+			</div>
+		</div>
+
+		<div class="card">
+			<div class="page-header" style="margin-bottom:12px;">
+				<h2 style="margin:0;">Status Cepat &amp; Data Perlu Dilengkapi</h2>
+			</div>
+			<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;color:#334155;">
+				<li>Rekening pembayaran saat ini: <strong>{ site.BankName } { site.BankAccountNo }</strong>
+					if site.BankAccountHolder != "" {
+						<span> a.n. <strong>{ site.BankAccountHolder }</strong></span>
+					} else {
+						<span class="badge badge-gold" style="margin-left:6px;">Belum isi a.n. pemilik (lengkapi di Pengaturan)</span>
+					}
+				</li>
+				<li>Nomor WhatsApp aktif: <strong>+{ site.WhatsAppNumber }</strong> (Telepon tampil: { site.PhonePrimary })</li>
+				<li>Banner promo musiman: <strong>
+					if site.SeasonalBannerActive {
+						Aktif
+					} else {
+						Nonaktif
+					}
+				</strong> — { site.SeasonalBannerText }</li>
+			</ul>
+		</div>
+
+		<div class="card">
+			<div class="page-header" style="margin-bottom:10px;">
+				<h2 style="margin:0;">Leads Booking Terbaru</h2>
+				<a href="/admin/leads" class="btn btn-secondary btn-sm">Lihat Semua Leads</a>
+			</div>
+			if len(leads) == 0 {
+				<p style="color:var(--muted);margin:0;">Belum ada lead masuk. Setiap pengunjung yang mengisi form booking WhatsApp di website akan otomatis tercatat di sini.</p>
+			} else {
+				<div class="table-wrap">
+					<table class="responsive-cards">
+						<thead>
+							<tr>
+								<th>Waktu</th>
+								<th>Pelanggan</th>
+								<th>No. WA</th>
+								<th>Item</th>
+								<th>Tanggal</th>
+								<th>Status</th>
+							</tr>
+						</thead>
+						<tbody>
+							for _, l := range leads {
+								<tr>
+									<td data-label="Waktu" style="white-space:nowrap;color:var(--muted);">{ l.CreatedAt }</td>
+									<td data-label="Pelanggan"><strong>{ l.CustomerName }</strong></td>
+									<td data-label="No. WA">{ l.CustomerPhone }</td>
+									<td data-label="Item">{ l.ItemLabel }</td>
+									<td data-label="Tanggal">{ l.TravelDate }</td>
+									<td data-label="Status"><span class={ LeadStatusBadge(l.Status) }>{ l.Status }</span></td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		</div>
+	}
+}

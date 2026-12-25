@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSite, buildWhatsAppURL } from '../lib/api';
+
+const site = await getSite();
+const waLink = buildWhatsAppURL(site.whatsapp_number, `Halo ${site.brand_name}, saya ingin menghubungi admin untuk reservasi.`);
+---
+
+<BaseLayout
+  title={`Kontak & Lokasi — ${site.brand_name}`}
+  description="Hubungi Agni B Trans Jogja 24 jam via WhatsApp atau telepon. Alamat kantor di Jl. Satria Kuton, Tegaltirto, Berbah, Sleman, Yogyakarta."
+  site={site}
+  canonicalPath="/kontak"
+>
+  <section class="bg-navy text-white py-14 sm:py-16">
+    <div class="container-vip">
+      <p class="text-gold-light font-bold text-xs uppercase tracking-[0.16em] mb-2">
+        Admin Responsif 24/7
+      </p>
+      <h1 class="font-display font-extrabold text-3xl sm:text-5xl">
+        Hubungi Kami
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg mt-3 max-w-2xl">
+        Jangan ragu untuk menghubungi kami untuk pemesanan kendaraan, paket wisata rombongan, maupun penawaran khusus instansi.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16 bg-mist">
+    <div class="container-vip grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-5 space-y-5">
+        <div class="rounded-2xl bg-white border border-line p-6 shadow-sm space-y-5">
+          <div>
+            <h2 class="font-display font-bold text-navy text-xl">{site.brand_name}</h2>
+            <p class="text-sm text-slate-body mt-2 leading-relaxed">{site.address}</p>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-line text-sm">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-body">Telepon &amp; WhatsApp</div>
+              <div class="mt-1 font-display font-bold text-navy text-base tabular-nums">
+                <a href={`tel:${site.phone_primary.replace(/[^0-9+]/g, '')}`} class="hover:text-gold-dark">{site.phone_primary}</a>
+                {site.phone_secondary && (
+                  <>
+                    <span class="text-slate-300 mx-1.5">/</span>
+                    <a href={`tel:${site.phone_secondary.replace(/[^0-9+]/g, '')}`} class="hover:text-gold-dark">{site.phone_secondary}</a>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {site.email && (
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-slate-body">Email</div>
+                <a href={`mailto:${site.email}`} class="font-semibold text-navy hover:text-gold-dark">
+                  {site.email}
+                </a>
+              </div>
+            )}
+
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-body">Jam Operasional</div>
+              <div class="font-semibold text-ink mt-0.5">Buka 24 Jam (Senin &ndash; Minggu)</div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-line flex flex-col gap-2.5">
+            <a
+              href={waLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="w-full inline-flex items-center justify-center rounded-xl bg-emerald-wa hover:bg-emerald-wa-hover text-white font-bold text-sm py-3 px-4 transition-colors"
+            >
+              Chat Langsung di WhatsApp
+            </a>
+            <button
+              type="button"
+              data-open-booking
+              data-booking-source="contact"
+              data-booking-item="Form Booking Halaman Kontak"
+              class="w-full inline-flex items-center justify-center rounded-xl bg-navy hover:bg-navy-mid text-white font-semibold text-sm py-3 px-4 transition-colors cursor-pointer"
+            >
+              Isi Form Pemesanan Cepat
+            </button>
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-line p-5 text-sm">
+          <div class="font-display font-bold text-navy mb-2">Ikuti Kami</div>
+          <div class="flex flex-wrap gap-3">
+            {site.instagram_url && (
+              <a href={site.instagram_url} target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-mist hover:bg-gold hover:text-navy font-semibold text-navy transition-colors">
+                Instagram
+              </a>
+            )}
+            {site.facebook_url && (
+              <a href={site.facebook_url} target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-mist hover:bg-gold hover:text-navy font-semibold text-navy transition-colors">
+                Facebook
+              </a>
+            )}
+            {site.maps_link_url && (
+              <a href={site.maps_link_url} target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-lg bg-mist hover:bg-navy hover:text-white font-semibold text-navy transition-colors">
+                Buka Google Maps
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="rounded-2xl overflow-hidden border border-line bg-white shadow-sm aspect-[4/3] sm:aspect-[16/11]">
+          {site.maps_embed_url && (
+            <iframe
+              src={site.maps_embed_url}
+              title={`Lokasi ${site.brand_name}`}
+              width="800"
+              height="550"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              class="w-full h-full border-0"
+            ></iframe>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,214 @@
+package templates
+
+templ navItems(activeNav string) {
+	<a href="/admin" class={ "nav-link", templ.KV("active", activeNav == "dashboard") }>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+		<span>Dashboard</span>
+	</a>
+	<a href="/admin/settings" class={ "nav-link", templ.KV("active", activeNav == "settings") }>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+		<span>Pengaturan &amp; Promo</span>
+	</a>
+	<a href="/admin/fleet" class={ "nav-link", templ.KV("active", activeNav == "fleet") }>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M10 17h4"/></svg>
+		<span>Armada &amp; Airport</span>
+	</a>
+	<a href="/admin/packages" class={ "nav-link", templ.KV("active", activeNav == "packages") }>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+		<span>Paket Wisata</span>
+	</a>
+	<a href="/admin/destinations" class={ "nav-link", templ.KV("active", activeNav == "destinations") }>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+		<span>Destinasi</span>
+	</a>
+	<a href="/admin/features" class={ "nav-link", templ.KV("active", activeNav == "features") }>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+		<span>Keunggulan</span>
+	</a>
+	<a href="/admin/testimonials" class={ "nav-link", templ.KV("active", activeNav == "testimonials") }>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+		<span>Testimoni</span>
+	</a>
+	<a href="/admin/leads" class={ "nav-link", templ.KV("active", activeNav == "leads") }>
+		<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+		<span>Leads Booking</span>
+	</a>
+}
+
+templ Layout(title string, activeNav string, csrfToken string, userName string, flashMsg string, flashKind string) {
+	<!DOCTYPE html>
+	<html lang="id">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+			<meta name="theme-color" content="#0B1F3A"/>
+			<meta name="robots" content="noindex, nofollow"/>
+			<title>{ title } — CMS Agni B Trans</title>
+			<link rel="stylesheet" href="/admin/static/admin.css"/>
+		</head>
+		<body>
+			<!-- Mobile Sticky Topbar -->
+			<header class="mobile-topbar">
+				<div class="mobile-topbar-left">
+					<div class="brand-badge" style="width:32px;height:32px;font-size:13px;">AB</div>
+					<div class="mobile-topbar-title">{ title }</div>
+				</div>
+				<button id="cms-drawer-open" type="button" class="mobile-menu-btn" aria-label="Buka menu admin" aria-expanded="false" aria-controls="cms-drawer">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+						<line x1="4" y1="6" x2="20" y2="6"/>
+						<line x1="4" y1="12" x2="20" y2="12"/>
+						<line x1="4" y1="18" x2="20" y2="18"/>
+					</svg>
+				</button>
+			</header>
+
+			<!-- Mobile Slide-in Drawer (<dialog>) -->
+			<dialog id="cms-drawer" class="cms-drawer" aria-label="Menu Admin CMS">
+				<div class="drawer-inner">
+					<div class="drawer-head">
+						<div>
+							<div class="brand-title">Agni B Trans</div>
+							<div class="brand-sub">{ userName }</div>
+						</div>
+						<button id="cms-drawer-close" type="button" autofocus class="drawer-close-btn" aria-label="Tutup menu">
+							<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true">
+								<line x1="6" y1="6" x2="18" y2="18"/>
+								<line x1="18" y1="6" x2="6" y2="18"/>
+							</svg>
+						</button>
+					</div>
+					<nav class="drawer-nav" aria-label="Navigasi CMS Mobile">
+						@navItems(activeNav)
+					</nav>
+					<div class="sidebar-foot">
+						<a href="/" target="_blank" class="nav-link" style="justify-content:center;border:1px solid rgba(255,255,255,0.2);">Lihat Website</a>
+						<form method="post" action="/admin/logout">
+							<input type="hidden" name="csrf_token" value={ csrfToken }/>
+							<button type="submit" class="btn btn-secondary" style="width:100%;">Keluar</button>
+						</form>
+					</div>
+				</div>
+			</dialog>
+
+			<div class="admin-shell">
+				<!-- Desktop Sidebar -->
+				<aside class="sidebar">
+					<div class="brand-row">
+						<div class="brand-badge">AB</div>
+						<div>
+							<div class="brand-title">Agni B Trans</div>
+							<div class="brand-sub">CMS Panel</div>
+						</div>
+					</div>
+					<nav class="nav-list" aria-label="Menu Admin">
+						@navItems(activeNav)
+					</nav>
+					<div class="sidebar-foot">
+						<div class="brand-sub">Login: { userName }</div>
+						<a href="/" target="_blank" class="nav-link" style="padding:7px 10px;border:1px solid rgba(255,255,255,0.16);justify-content:center;">Lihat Website</a>
+						<form method="post" action="/admin/logout">
+							<input type="hidden" name="csrf_token" value={ csrfToken }/>
+							<button type="submit" class="btn btn-secondary btn-sm" style="width:100%;">Keluar</button>
+						</form>
+					</div>
+				</aside>
+
+				<main class="main-area">
+					if flashMsg != "" {
+						<div class={ "alert", templ.KV("alert-success", flashKind != "error"), templ.KV("alert-error", flashKind == "error") }>
+							{ flashMsg }
+						</div>
+					}
+					{ children... }
+				</main>
+			</div>
+
+			<!-- Mobile Sticky Bottom App Navigation -->
+			<nav class="mobile-bottomnav" aria-label="Akses Cepat Mobile">
+				<a href="/admin" class={ "bnav-item", templ.KV("active", activeNav == "dashboard") }>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+					<span>Home</span>
+				</a>
+				<a href="/admin/fleet" class={ "bnav-item", templ.KV("active", activeNav == "fleet") }>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="17.5" r="2.5"/><path d="M10 17h4"/></svg>
+					<span>Armada</span>
+				</a>
+				<a href="/admin/leads" class={ "bnav-item", templ.KV("active", activeNav == "leads") }>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M20 8v6M23 11h-6"/></svg>
+					<span>Leads</span>
+				</a>
+				<a href="/admin/settings" class={ "bnav-item", templ.KV("active", activeNav == "settings") }>
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+					<span>Promo</span>
+				</a>
+				<button id="cms-bnav-menu" type="button" class="bnav-item" aria-label="Menu lainnya">
+					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+					<span>Menu</span>
+				</button>
+			</nav>
+
+			<script data-csrf={ csrfToken }>
+				const csrfToken = document.currentScript?.dataset?.csrf || "";
+
+				// Mobile Drawer
+				const drawer = document.getElementById("cms-drawer");
+				const openBtn = document.getElementById("cms-drawer-open");
+				const bnavMenu = document.getElementById("cms-bnav-menu");
+				const closeBtn = document.getElementById("cms-drawer-close");
+				const openDrawer = () => {
+					if (!drawer) return;
+					drawer.showModal();
+					openBtn?.setAttribute("aria-expanded", "true");
+				};
+				openBtn?.addEventListener("click", openDrawer);
+				bnavMenu?.addEventListener("click", openDrawer);
+				closeBtn?.addEventListener("click", () => drawer?.close());
+				drawer?.addEventListener("click", (e) => {
+					if (e.target === drawer) drawer.close();
+				});
+				drawer?.addEventListener("close", () => {
+					openBtn?.setAttribute("aria-expanded", "false");
+				});
+
+				// Auto-collapse "Add new" disclosures on mobile so lists appear first
+				if (window.matchMedia("(max-width: 900px)").matches) {
+					document.querySelectorAll("details.form-disclosure[data-mobile-collapse]").forEach((el) => {
+						el.removeAttribute("open");
+					});
+				}
+
+				// Instant WebP image upload helper
+				document.addEventListener("change", async (e) => {
+					const input = e.target;
+					if (!(input instanceof HTMLInputElement) || input.type !== "file" || !input.dataset.uploadTarget) return;
+					const file = input.files?.[0];
+					if (!file) return;
+					const fd = new FormData();
+					fd.append("file", file);
+					fd.append("csrf_token", csrfToken);
+					const status = document.getElementById(input.dataset.uploadTarget + "-status");
+					if (status) status.textContent = "Mengunggah...";
+					try {
+						const res = await fetch("/admin/upload", {
+							method: "POST",
+							headers: { "X-CSRF-Token": csrfToken },
+							body: fd,
+						});
+						const data = await res.json();
+						if (!res.ok) throw new Error(data.error || "Upload gagal");
+						const target = document.getElementById(input.dataset.uploadTarget);
+						if (target) target.value = data.url;
+						const prev = document.getElementById(input.dataset.uploadTarget + "-preview");
+						if (prev) {
+							prev.src = data.url;
+							prev.style.display = "";
+						}
+						if (status) status.textContent = "Terunggah ✓";
+					} catch (err) {
+						if (status) status.textContent = "Gagal: " + (err?.message || "error");
+					}
+				});
+			</script>
+		</body>
+	</html>
+}

@@ -1,0 +1,172 @@
+package templates
+
+import "rentalmobilvipjogja/backend/internal/models"
+
+templ SettingsPage(s models.SiteSettings, csrfToken string, userName string, flashMsg string, flashKind string) {
+	@Layout("Pengaturan & Promo", "settings", csrfToken, userName, flashMsg, flashKind) {
+		<div class="page-header">
+			<div>
+				<h1>Pengaturan Website &amp; Promo Musiman</h1>
+				<p class="page-subtitle">Perubahan di sini langsung tampil di website publik tanpa perlu rebuild.</p>
+			</div>
+		</div>
+
+		<form method="post" action="/admin/settings">
+			<input type="hidden" name="csrf_token" value={ csrfToken }/>
+
+			<div class="card" style="border-left:4px solid var(--gold);">
+				<h2>Mode Harga Musiman &amp; Banner Promo (Lebaran / High Season)</h2>
+				<div class="form-grid">
+					<label class="checkbox-row">
+						<input type="checkbox" name="seasonal_pricing_active" value="1" checked?={ s.SeasonalPricingActive }/>
+						Aktifkan Harga Musiman pada Katalog Armada (jika unit punya harga musiman &gt; 0)
+					</label>
+					<label class="checkbox-row">
+						<input type="checkbox" name="seasonal_banner_active" value="1" checked?={ s.SeasonalBannerActive }/>
+						Tampilkan Banner Promo di Atas Website
+					</label>
+					<label class="field col-span-2">
+						Teks Banner Promo
+						<input type="text" name="seasonal_banner_text" value={ s.SeasonalBannerText } placeholder="UPDATE HARGA SAMPAI H+7 LEBARAN 2026 (Khusus Dalam Kota)"/>
+					</label>
+				</div>
+			</div>
+
+			<div class="card">
+				<h2>Identitas Brand &amp; Hero Homepage</h2>
+				<div class="form-grid">
+					<label class="field">
+						Nama Brand
+						<input type="text" name="brand_name" value={ s.BrandName } required/>
+					</label>
+					<label class="field">
+						Tahun Berdiri
+						<input type="text" name="founded_year" value={ s.FoundedYear }/>
+					</label>
+					<label class="field col-span-2">
+						Tagline
+						<input type="text" name="tagline" value={ s.Tagline }/>
+					</label>
+					<label class="field col-span-2">
+						Headline Hero (H1)
+						<input type="text" name="hero_title" value={ s.HeroTitle } required/>
+					</label>
+					<label class="field col-span-2">
+						Subheadline Hero
+						<input type="text" name="hero_subtitle" value={ s.HeroSubtitle }/>
+					</label>
+					<label class="field">
+						Logo URL
+						<div class="upload-widget">
+							<img id="logo_url-preview" src={ s.LogoURL } alt="Preview Logo"/>
+							<input id="logo_url" type="text" name="logo_url" value={ s.LogoURL }/>
+							<input type="file" accept="image/*" data-upload-target="logo_url"/>
+							<span id="logo_url-status" class="page-subtitle"></span>
+						</div>
+					</label>
+					<label class="field">
+						Hero Banner URL
+						<div class="upload-widget">
+							<img id="hero_image_url-preview" src={ s.HeroImageURL } alt="Preview Hero"/>
+							<input id="hero_image_url" type="text" name="hero_image_url" value={ s.HeroImageURL }/>
+							<input type="file" accept="image/*" data-upload-target="hero_image_url"/>
+							<span id="hero_image_url-status" class="page-subtitle"></span>
+						</div>
+					</label>
+					<label class="field col-span-2">
+						Judul Intro Homepage
+						<input type="text" name="intro_heading" value={ s.IntroHeading }/>
+					</label>
+					<label class="field col-span-2">
+						Paragraf Intro Homepage
+						<textarea name="intro_body">{ s.IntroBody }</textarea>
+					</label>
+					<label class="field col-span-2">
+						Kalimat CTA Bawah
+						<input type="text" name="cta_heading" value={ s.CTAHeading }/>
+					</label>
+					<label class="field">
+						Label Tombol CTA Bawah
+						<input type="text" name="cta_button_label" value={ s.CTAButtonLabel }/>
+					</label>
+				</div>
+			</div>
+
+			<div class="card">
+				<h2>Kontak, Alamat, Rekening &amp; Sosial Media</h2>
+				<div class="form-grid">
+					<label class="field">
+						Telepon Utama (Tampil)
+						<input type="text" name="phone_primary" value={ s.PhonePrimary } required/>
+					</label>
+					<label class="field">
+						Telepon Kedua
+						<input type="text" name="phone_secondary" value={ s.PhoneSecondary }/>
+					</label>
+					<label class="field">
+						Nomor WhatsApp (format 628xxx tanpa +)
+						<input type="text" name="whatsapp_number" value={ s.WhatsAppNumber } required/>
+					</label>
+					<label class="field">
+						Email Bisnis
+						<input type="email" name="email" value={ s.Email } placeholder="info@rentalmobilvipjogja.com"/>
+					</label>
+					<label class="field col-span-2">
+						Alamat Lengkap
+						<input type="text" name="address" value={ s.Address } required/>
+					</label>
+					<label class="field col-span-2">
+						URL Google Maps Embed (iframe src)
+						<input type="url" name="maps_embed_url" value={ s.MapsEmbedURL }/>
+					</label>
+					<label class="field col-span-2">
+						URL Tombol Buka di Google Maps
+						<input type="url" name="maps_link_url" value={ s.MapsLinkURL }/>
+					</label>
+					<label class="field">
+						Instagram URL
+						<input type="url" name="instagram_url" value={ s.InstagramURL }/>
+					</label>
+					<label class="field">
+						Facebook URL
+						<input type="url" name="facebook_url" value={ s.FacebookURL }/>
+					</label>
+					<label class="field">
+						Nama Bank
+						<input type="text" name="bank_name" value={ s.BankName }/>
+					</label>
+					<label class="field">
+						Nomor Rekening
+						<input type="text" name="bank_account_no" value={ s.BankAccountNo }/>
+					</label>
+					<label class="field col-span-2">
+						Nama Pemilik Rekening (a.n.)
+						<input type="text" name="bank_account_holder" value={ s.BankAccountHolder } placeholder="a.n. Agni B Trans"/>
+					</label>
+				</div>
+			</div>
+
+			<div class="card">
+				<h2>Wording Halaman Tentang Kami</h2>
+				<div class="form-grid">
+					<label class="field col-span-2">
+						Paragraf Pembuka
+						<textarea name="about_intro">{ s.AboutIntro }</textarea>
+					</label>
+					<label class="field col-span-2">
+						Paragraf Komitmen
+						<textarea name="about_closing">{ s.AboutClosing }</textarea>
+					</label>
+					<label class="field col-span-2">
+						Garansi Layanan Driver
+						<textarea name="about_guarantee">{ s.AboutGuarantee }</textarea>
+					</label>
+				</div>
+			</div>
+
+			<div class="actions-row mobile-sticky-save">
+				<button type="submit" class="btn btn-primary" style="padding:12px 24px;">Simpan Semua Pengaturan</button>
+			</div>
+		</form>
+	}
+}

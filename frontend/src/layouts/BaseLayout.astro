@@ -1,0 +1,139 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BookingModal from '../components/BookingModal.astro';
+import type { SiteSettings } from '../lib/api';
+import { buildWhatsAppURL } from '../lib/api';
+
+interface Props {
+  title: string;
+  description: string;
+  site: SiteSettings;
+  canonicalPath?: string;
+  ogImage?: string;
+  extraSchema?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+  title,
+  description,
+  site,
+  canonicalPath = Astro.url.pathname,
+  ogImage = site.hero_image_url || '/uploads/hero-vip-jogja.webp',
+  extraSchema,
+} = Astro.props;
+
+const siteOrigin = (Astro.site?.toString() || 'https://rentalmobilvipjogja.com').replace(/\/$/, '');
+const canonicalURL = `${siteOrigin}${canonicalPath.startsWith('/') ? canonicalPath : '/' + canonicalPath}`;
+const absoluteOG = ogImage.startsWith('http') ? ogImage : `${siteOrigin}${ogImage}`;
+
+const localBusinessSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'AutoRental',
+  name: site.brand_name,
+  description,
+  url: siteOrigin,
+  image: absoluteOG,
+  logo: site.logo_url.startsWith('http') ? site.logo_url : `${siteOrigin}${site.logo_url}`,
+  telephone: site.phone_primary,
+  foundingDate: site.founded_year || '2011',
+  priceRange: 'Rp 700.000 - Rp 4.000.000',
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Jl. Satria Kuton RT.05 RW.16 Tegaltirto, Berbah',
+    addressLocality: 'Sleman',
+    addressRegion: 'Daerah Istimewa Yogyakarta',
+    postalCode: '55573',
+    addressCountry: 'ID',
+  },
+  areaServed: {
+    '@type': 'City',
+    name: 'Yogyakarta',
+  },
+  openingHoursSpecification: {
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    opens: '00:00',
+    closes: '23:59',
+  },
+  sameAs: [site.instagram_url, site.facebook_url].filter(Boolean),
+};
+
+const floatWA = buildWhatsAppURL(
+  site.whatsapp_number,
+  `Halo ${site.brand_name}, saya ingin konsultasi sewa mobil / paket wisata Jogja.`
+);
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <meta name="theme-color" content="#0B1F3A" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:image" content={absoluteOG} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={absoluteOG} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <script type="application/ld+json" set:html={JSON.stringify(localBusinessSchema)} />
+    {extraSchema && (
+      <script type="application/ld+json" set:html={JSON.stringify(extraSchema)} />
+    )}
+  </head>
+  <body class="bg-surface text-ink min-h-screen flex flex-col">
+    {site.seasonal_banner_active && site.seasonal_banner_text && (
+      <div class="bg-gold text-navy text-center px-4 py-2 text-xs sm:text-sm font-bold tracking-wide">
+        <div class="container-vip flex items-center justify-center gap-2 flex-wrap">
+          <span>{site.seasonal_banner_text}</span>
+          <a href="/sewa-kendaraan" class="underline underline-offset-2 hover:text-navy-deep">
+            Cek Tarif
+          </a>
+        </div>
+      </div>
+    )}
+
+    <Header site={site} currentPath={Astro.url.pathname} />
+
+    <main id="main-content" class="flex-1">
+      <slot />
+    </main>
+
+    <Footer site={site} />
+
+    <BookingModal site={site} />
+
+    <!-- Floating WhatsApp Quick Action (compact to avoid overlapping content) -->
+    <a
+      href={floatWA}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Chat WhatsApp 24 Jam Agni B Trans Jogja"
+      title="Chat WhatsApp 24 Jam"
+      class="fixed bottom-5 right-5 z-40 inline-flex items-center justify-center w-13 h-13 rounded-full bg-emerald-wa hover:bg-emerald-wa-hover text-white shadow-[0_12px_28px_rgba(21,128,61,0.4)] transition-transform hover:-translate-y-0.5"
+    >
+      <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm5.8 14.06c-.24.69-1.42 1.31-1.97 1.39-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.77 1.27 1.65 2.05 1.13 1.01 2.08 1.32 2.38 1.47.29.15.46.12.63-.07.17-.2.73-.85.93-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39Z" />
+      </svg>
+    </a>
+  </body>
+</html>

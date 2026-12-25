@@ -1,0 +1,12 @@
+.env
+node_modules/
+frontend/dist/
+frontend/.astro/
+backend/data/
+backend/uploads/
+backend/server
+backend/seed
+*.db
+*.db-shm
+*.db-wal
+.DS_Store

@@ -1,0 +1,37 @@
+package templates
+
+templ LoginPage(errMsg string) {
+	<!DOCTYPE html>
+	<html lang="id">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<meta name="robots" content="noindex, nofollow"/>
+			<title>Login Admin — Agni B Trans CMS</title>
+			<link rel="stylesheet" href="/admin/static/admin.css"/>
+		</head>
+		<body>
+			<main class="login-page">
+				<div class="login-card">
+					<div class="brand-badge" style="width:42px;height:42px;font-size:17px;">AB</div>
+					<h1>Agni B Trans CMS</h1>
+					<p>Masuk untuk mengelola armada, harga musiman, paket wisata, dan leads booking.</p>
+					if errMsg != "" {
+						<div class="alert alert-error">{ errMsg }</div>
+					}
+					<form method="post" action="/admin/login" class="login-form">
+						<label class="field">
+							Email Admin
+							<input type="email" name="email" required autocomplete="username" placeholder="admin@rentalmobilvipjogja.com"/>
+						</label>
+						<label class="field">
+							Password
+							<input type="password" name="password" required autocomplete="current-password" placeholder="Masukkan password"/>
+						</label>
+						<button type="submit" class="btn btn-primary" style="padding:11px 16px;margin-top:4px;">Masuk ke Dashboard</button>
+					</form>
+				</div>
+			</main>
+		</body>
+	</html>
+}

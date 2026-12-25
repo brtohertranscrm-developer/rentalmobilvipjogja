@@ -1,0 +1,156 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FleetCard from '../components/FleetCard.astro';
+import { getSite, getFleet, formatRupiah } from '../lib/api';
+
+const [site, fleetData] = await Promise.all([getSite(), getFleet()]);
+const { items, airport_transfers, seasonal_pricing_active, seasonal_banner_text } = fleetData;
+
+const categories = ['Semua', ...Array.from(new Set(items.map((i) => i.category)))];
+---
+
+<BaseLayout
+  title={`Sewa Mobil & Bus Yogyakarta — ${site.brand_name}`}
+  description="Daftar harga sewa mobil VIP, MPV, SUV, Hi Ace, dan airport transfer (JOG/YIA) di Yogyakarta. Include driver profesional & BBM, layanan 24 jam."
+  site={site}
+  canonicalPath="/sewa-kendaraan"
+>
+  <section class="bg-navy text-white py-14 sm:py-16">
+    <div class="container-vip">
+      <p class="text-gold-light font-bold text-xs uppercase tracking-[0.16em] mb-2">
+        Katalog Armada Lengkap
+      </p>
+      <h1 class="font-display font-extrabold text-3xl sm:text-5xl">
+        Sewa Mobil dan Bus Yogyakarta
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg mt-4 max-w-2xl leading-relaxed">
+        Agni B Trans Jogja spesialis melayani tamu-tamu VIP dan instansi. Kami siap melayani 24 jam dengan unit bersih, terawat, dan pengemudi berpengalaman.
+      </p>
+      <div class="mt-6 flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+        <span class="rounded-full bg-white/10 border border-white/15 px-4 py-1.5 font-semibold text-white">
+          Include Driver + BBM
+        </span>
+        <span class="rounded-full bg-white/10 border border-white/15 px-4 py-1.5 font-semibold text-slate-200">
+          Exclude Biaya Parkir
+        </span>
+        {seasonal_pricing_active && seasonal_banner_text && (
+          <span class="rounded-full bg-gold text-navy px-4 py-1.5 font-bold">
+            {seasonal_banner_text}
+          </span>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16 bg-mist">
+    <div class="container-vip">
+      <!-- Category filter pills -->
+      <div class="flex flex-wrap items-center gap-2 mb-8" role="group" aria-label="Filter kategori armada">
+        {categories.map((cat, idx) => (
+          <button
+            type="button"
+            data-filter-btn={cat === 'Semua' ? 'all' : cat.toLowerCase()}
+            aria-pressed={idx === 0 ? 'true' : 'false'}
+            class={`filter-btn px-4 py-2 rounded-full text-sm font-semibold border transition-colors cursor-pointer ${
+              idx === 0
+                ? 'bg-navy text-white border-navy'
+                : 'bg-white text-slate-body border-line hover:border-navy hover:text-navy'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      <p class="sm:hidden text-xs text-slate-body mb-3">
+        Include Driver + BBM &bull; Exclude Parkir. Ketuk <strong>Pesan</strong> untuk detail lengkap unit.
+      </p>
+
+      <div id="fleet-grid" class="grid grid-cols-2 gap-3 sm:gap-6 lg:grid-cols-4 items-stretch">
+        {items.map((item) => (
+          <FleetCard item={item} compact={true} />
+        ))}
+      </div>
+
+      <p id="fleet-empty" class="hidden text-center text-slate-body py-12">
+        Tidak ada unit pada kategori ini.
+      </p>
+    </div>
+  </section>
+
+  {airport_transfers.length > 0 && (
+    <section id="airport-transfer" class="py-14 sm:py-16 bg-white border-t border-line">
+      <div class="container-vip">
+        <div class="max-w-2xl mb-8">
+          <p class="text-gold-dark font-bold text-xs uppercase tracking-[0.16em] mb-2">
+            Antar Jemput Bandara
+          </p>
+          <h2 class="font-display font-extrabold text-navy text-2xl sm:text-3xl">
+            Airport Transfer Yogyakarta (JOG / YIA)
+          </h2>
+          <p class="text-slate-body text-sm sm:text-base mt-2">
+            Layanan jemput &amp; antar tepat waktu dari dan menuju Bandara Adisutjipto maupun Bandara Internasional Yogyakarta (NYIA).
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {airport_transfers.map((at) => (
+            <div class="rounded-2xl border border-line bg-mist p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <span class="inline-block rounded-md bg-navy text-gold-light font-display font-extrabold text-xs px-2.5 py-1 mb-2">
+                  {at.code}
+                </span>
+                <h3 class="font-display font-bold text-navy text-lg">{at.route_label}</h3>
+                <p class="text-xs text-slate-body mt-1">{at.notes}</p>
+              </div>
+              <div class="sm:text-right shrink-0">
+                <div class="font-display font-extrabold text-navy text-2xl tabular-nums">
+                  {formatRupiah(at.price_one_way)}
+                </div>
+                <button
+                  type="button"
+                  data-open-booking
+                  data-booking-source="airport"
+                  data-booking-item={`Airport Transfer ${at.code} (${formatRupiah(at.price_one_way)})`}
+                  class="mt-3 inline-flex items-center justify-center rounded-xl bg-emerald-wa hover:bg-emerald-wa-hover text-white font-semibold text-sm px-5 py-2 transition-colors cursor-pointer"
+                >
+                  Booking Transfer
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter-btn]');
+  const cards = document.querySelectorAll<HTMLElement>('[data-fleet-category]');
+  const empty = document.getElementById('fleet-empty');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.filterBtn || 'all';
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.classList.toggle('bg-navy', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('border-navy', active);
+        b.classList.toggle('bg-white', !active);
+        b.classList.toggle('text-slate-body', !active);
+        b.classList.toggle('border-line', !active);
+      });
+
+      let visible = 0;
+      cards.forEach((card) => {
+        const show = target === 'all' || card.dataset.fleetCategory === target;
+        card.style.display = show ? '' : 'none';
+        if (show) visible++;
+      });
+      if (empty) empty.classList.toggle('hidden', visible > 0);
+    });
+  });
+</script>

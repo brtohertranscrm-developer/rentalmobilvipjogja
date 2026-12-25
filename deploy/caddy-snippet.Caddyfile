@@ -1,0 +1,37 @@
+# Tempel blok ini ke bagian paling bawah /etc/caddy/Caddyfile di VPS
+# (TIDAK mengubah blok website lain yang sudah ada).
+# Setelah ditempel, jalankan:
+#   sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+
+rentalmobilvipjogja.com, www.rentalmobilvipjogja.com {
+	encode zstd gzip
+
+	# 301 Redirects from legacy/broken WordPress URLs
+	@legacyFleet path /sewa-mobil /sewa-mobil/ /rental-mobil /rental-mobil/
+	redir @legacyFleet /sewa-kendaraan permanent
+
+	@legacyHome path /d41d8-zelle-frontpage /d41d8-zelle-frontpage/ /pembuka /pembuka/
+	redir @legacyHome / permanent
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:18080
+	}
+	handle /admin* {
+		reverse_proxy 127.0.0.1:18080
+	}
+	handle /uploads/* {
+		reverse_proxy 127.0.0.1:18080
+	}
+	handle /healthz {
+		reverse_proxy 127.0.0.1:18080
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:14321
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+}

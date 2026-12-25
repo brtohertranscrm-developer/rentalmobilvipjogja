@@ -1,0 +1,28 @@
+---
+import type { Feature } from '../lib/api';
+
+interface Props {
+  items: Feature[];
+  openFirst?: boolean;
+}
+
+const { items, openFirst = true } = Astro.props;
+---
+
+<div class="vip-accordion space-y-3">
+  {items.map((item, idx) => (
+    <details open={openFirst && idx === 0}>
+      <summary>
+        <span>{item.title}</span>
+        <span class="chev" aria-hidden="true">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9" />
+          </svg>
+        </span>
+      </summary>
+      <div class="acc-body">
+        <p>{item.description}</p>
+      </div>
+    </details>
+  ))}
+</div>

@@ -1,0 +1,220 @@
+package templates
+
+import (
+	"fmt"
+	"rentalmobilvipjogja/backend/internal/models"
+)
+
+templ DestinationsPage(items []models.Destination, csrfToken string, userName string, flashMsg string, flashKind string) {
+	@Layout("Destinasi", "destinations", csrfToken, userName, flashMsg, flashKind) {
+		<div class="page-header">
+			<div>
+				<h1>Kelola Destinasi Wisata</h1>
+				<p class="page-subtitle">Foto destinasi populer Yogyakarta yang ditampilkan di galeri website.</p>
+			</div>
+		</div>
+		<details class="form-disclosure" open data-mobile-collapse>
+			<summary><span>Tambah Destinasi Baru</span><span class="summary-badge">Buka / Tutup</span></summary>
+			<div class="disclosure-body">
+				<form method="post" action="/admin/destinations/save" class="form-grid-3">
+					<input type="hidden" name="csrf_token" value={ csrfToken }/>
+					<label class="field">
+						Nama Destinasi
+						<input type="text" name="name" required placeholder="Candi Borobudur"/>
+					</label>
+					<label class="field">
+						Kategori
+						<input type="text" name="category" value="Wisata Yogyakarta"/>
+					</label>
+					<label class="field">
+						Urutan
+						<input type="number" name="sort_order" value="15"/>
+					</label>
+					<label class="field col-span-2">
+						Foto Destinasi
+						<div class="upload-widget">
+							<img id="dest_image_url-preview" src="" alt="Preview" style="display:none;"/>
+							<input id="dest_image_url" type="text" name="image_url" placeholder="/uploads/dest-borobudur.webp"/>
+							<input type="file" accept="image/*" data-upload-target="dest_image_url"/>
+							<span id="dest_image_url-status" class="page-subtitle"></span>
+						</div>
+					</label>
+					<div style="display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;">
+						<label class="checkbox-row"><input type="checkbox" name="is_featured" value="1" checked/> Tampil</label>
+						<button type="submit" class="btn btn-primary">Tambah</button>
+					</div>
+				</form>
+			</div>
+		</details>
+		<div class="card">
+			<div class="table-wrap">
+				<table class="responsive-cards">
+					<thead><tr><th>Foto</th><th>Nama</th><th>Kategori</th><th>Urutan</th><th>Aksi</th></tr></thead>
+					<tbody>
+						for _, d := range items {
+							<tr>
+								<td class="cell-media"><img class="thumb" src={ d.ImageURL } alt={ d.Name }/></td>
+								<td data-label="Nama"><strong>{ d.Name }</strong></td>
+								<td data-label="Kategori">{ d.Category }</td>
+								<td data-label="Urutan">{ fmt.Sprintf("%d", d.SortOrder) }</td>
+								<td>
+									<form method="post" action="/admin/destinations/delete" onsubmit="return confirm('Hapus destinasi ini?');">
+										<input type="hidden" name="csrf_token" value={ csrfToken }/>
+										<input type="hidden" name="id" value={ fmt.Sprintf("%d", d.ID) }/>
+										<button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Hapus</button>
+									</form>
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	}
+}
+
+templ FeaturesPage(items []models.Feature, csrfToken string, userName string, flashMsg string, flashKind string) {
+	@Layout("Keunggulan", "features", csrfToken, userName, flashMsg, flashKind) {
+		<div class="page-header">
+			<div>
+				<h1>Kelola Keunggulan &amp; Accordion</h1>
+				<p class="page-subtitle">Mengisi accordion &ldquo;Mengapa Memilih Kami?&rdquo; di beranda dan daftar lengkap di halaman Tentang Kami.</p>
+			</div>
+		</div>
+		<details class="form-disclosure" open data-mobile-collapse>
+			<summary><span>Tambah Poin Keunggulan</span><span class="summary-badge">Buka / Tutup</span></summary>
+			<div class="disclosure-body">
+				<form method="post" action="/admin/features/save" class="form-grid">
+					<input type="hidden" name="csrf_token" value={ csrfToken }/>
+					<label class="field">
+						Judul Keunggulan
+						<input type="text" name="title" required placeholder="Armada Prima & Terawat"/>
+					</label>
+					<label class="field">
+						Urutan Tampil
+						<input type="number" name="sort_order" value="10"/>
+					</label>
+					<label class="field col-span-2">
+						Deskripsi
+						<textarea name="description" required placeholder="Penjelasan lengkap keunggulan layanan..."></textarea>
+					</label>
+					<label class="checkbox-row">
+						<input type="checkbox" name="show_on_home" value="1" checked/>
+						Tampilkan di Accordion Beranda
+					</label>
+					<div><button type="submit" class="btn btn-primary" style="width:100%;">Tambah Keunggulan</button></div>
+				</form>
+			</div>
+		</details>
+		<div class="card">
+			<div class="table-wrap">
+				<table class="responsive-cards">
+					<thead><tr><th>Judul</th><th>Deskripsi</th><th>Beranda</th><th>Aksi</th></tr></thead>
+					<tbody>
+						for _, f := range items {
+							<tr>
+								<td data-label="Judul"><strong>{ f.Title }</strong></td>
+								<td data-label="Deskripsi" style="max-width:460px;color:#334155;">{ f.Description }</td>
+								<td data-label="Posisi">
+									if f.ShowOnHome {
+										<span class="badge badge-green">Beranda</span>
+									} else {
+										<span class="badge badge-gray">Tentang Kami</span>
+									}
+								</td>
+								<td>
+									<form method="post" action="/admin/features/delete" onsubmit="return confirm('Hapus poin ini?');">
+										<input type="hidden" name="csrf_token" value={ csrfToken }/>
+										<input type="hidden" name="id" value={ fmt.Sprintf("%d", f.ID) }/>
+										<button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Hapus</button>
+									</form>
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	}
+}
+
+templ TestimonialsPage(items []models.Testimonial, csrfToken string, userName string, flashMsg string, flashKind string) {
+	@Layout("Testimoni", "testimonials", csrfToken, userName, flashMsg, flashKind) {
+		<div class="page-header">
+			<div>
+				<h1>Kelola Testimoni Pelanggan</h1>
+				<p class="page-subtitle">Ulasan aktif akan tampil otomatis di beranda. Contoh awal berstatus draft sampai Anda mengganti dengan ulasan asli.</p>
+			</div>
+		</div>
+		<details class="form-disclosure" open data-mobile-collapse>
+			<summary><span>Tambah Testimoni Baru</span><span class="summary-badge">Buka / Tutup</span></summary>
+			<div class="disclosure-body">
+				<form method="post" action="/admin/testimonials/save" class="form-grid">
+					<input type="hidden" name="csrf_token" value={ csrfToken }/>
+					<label class="field">
+						Nama Pelanggan
+						<input type="text" name="customer_name" required placeholder="Andi Pratama"/>
+					</label>
+					<label class="field">
+						Keterangan / Instansi / Kota
+						<input type="text" name="customer_role" placeholder="Kunjungan Dinas • Jakarta"/>
+					</label>
+					<label class="field col-span-2">
+						Isi Ulasan
+						<textarea name="quote" required placeholder="Cerita pengalaman menggunakan layanan Agni B Trans..."></textarea>
+					</label>
+					<label class="field">
+						Rating (1–5)
+						<input type="number" name="rating" min="1" max="5" value="5"/>
+					</label>
+					<div style="display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;">
+						<label class="checkbox-row"><input type="checkbox" name="is_active" value="1" checked/> Aktif</label>
+						<button type="submit" class="btn btn-primary">Tambah Testimoni</button>
+					</div>
+				</form>
+			</div>
+		</details>
+		<div class="card">
+			<div class="table-wrap">
+				<table class="responsive-cards">
+					<thead><tr><th>Pelanggan</th><th>Ulasan</th><th>Status</th><th>Aksi</th></tr></thead>
+					<tbody>
+						for _, t := range items {
+							<tr>
+								<td data-label="Pelanggan"><strong>{ t.CustomerName }</strong><div class="page-subtitle">{ t.CustomerRole }</div></td>
+								<td data-label="Ulasan" style="max-width:460px;">{ t.Quote }</td>
+								<td data-label="Status">
+									if t.IsActive {
+										<span class="badge badge-green">Aktif</span>
+									} else {
+										<span class="badge badge-gray">Draft</span>
+									}
+								</td>
+								<td>
+									<div class="actions-row">
+										<form method="post" action="/admin/testimonials/toggle">
+											<input type="hidden" name="csrf_token" value={ csrfToken }/>
+											<input type="hidden" name="id" value={ fmt.Sprintf("%d", t.ID) }/>
+											<button type="submit" class="btn btn-secondary btn-sm">
+												if t.IsActive {
+													Nonaktifkan
+												} else {
+													Aktifkan
+												}
+											</button>
+										</form>
+										<form method="post" action="/admin/testimonials/delete" onsubmit="return confirm('Hapus testimoni ini?');">
+											<input type="hidden" name="csrf_token" value={ csrfToken }/>
+											<input type="hidden" name="id" value={ fmt.Sprintf("%d", t.ID) }/>
+											<button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+										</form>
+									</div>
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	}
+}

@@ -1,0 +1,412 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FleetCard from '../components/FleetCard.astro';
+import Accordion from '../components/Accordion.astro';
+import { getBootstrap, buildWhatsAppURL, formatRupiah } from '../lib/api';
+
+const data = await getBootstrap();
+const { site, fleet, packages, destinations, features, testimonials } = data;
+const featuredPkg = packages[0];
+const waHero = buildWhatsAppURL(
+  site.whatsapp_number,
+  `Halo ${site.brand_name}, saya ingin pesan layanan rental mobil VIP / paket wisata Jogja.`
+);
+---
+
+<BaseLayout
+  title={`${site.hero_title} — ${site.brand_name}`}
+  description="Agni B Trans Jogja: Spesialis rental mobil VIP (Alphard, Zenix, Fortuner, Innova Reborn, Hi Ace) dan paket wisata Yogyakarta sejak 2011. Layanan 24 jam dengan driver profesional."
+  site={site}
+  canonicalPath="/"
+>
+  <!-- HERO ABOVE THE FOLD (Warm Yogyakarta tourism feel on mobile, editorial full-bleed on desktop) -->
+  <section class="relative overflow-hidden bg-navy-deep sm:min-h-[540px] lg:min-h-[610px] sm:flex sm:items-center">
+    <!-- Mobile scenic photo window (vivid, never buried under dark curtain) -->
+    <div class="relative h-60 sm:hidden overflow-hidden">
+      <img
+        src={site.hero_image_url || '/uploads/hero-vip-jogja.webp'}
+        alt="Wisata Yogyakarta dengan chauffeur VIP Toyota Alphard Agni B Trans"
+        width="1344"
+        height="756"
+        fetchpriority="high"
+        class="w-full h-full object-cover object-[72%_55%]"
+      />
+      <div
+        class="absolute inset-0 bg-gradient-to-t from-[#0B1F3A] via-[#0B1F3A]/20 to-amber-900/15"
+        aria-hidden="true"
+      ></div>
+      <div class="absolute bottom-3 left-4 flex items-center gap-1.5 text-[11px] font-semibold text-amber-100">
+        <svg class="w-3.5 h-3.5 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        Yogyakarta &bull; Prambanan &bull; Merapi &bull; Borobudur
+      </div>
+    </div>
+
+    <!-- Desktop full-bleed background -->
+    <img
+      src={site.hero_image_url || '/uploads/hero-vip-jogja.webp'}
+      alt="Chauffeur VIP Toyota Alphard Agni B Trans Yogyakarta di golden hour"
+      width="1344"
+      height="756"
+      fetchpriority="high"
+      class="hidden sm:block absolute inset-0 w-full h-full object-cover object-[center_62%]"
+    />
+    <div
+      class="hidden sm:block absolute inset-0 bg-gradient-to-r from-[#071529]/88 via-[#071529]/62 to-amber-900/15"
+      aria-hidden="true"
+    ></div>
+
+    <div class="container-vip relative z-10 py-6 pb-8 sm:py-16 lg:py-24 bg-gradient-to-b from-[#0B1F3A] to-[#122B4F] sm:bg-none">
+      <div class="max-w-2xl">
+        <p class="text-gold-light font-semibold text-xs sm:text-sm uppercase tracking-[0.14em] sm:tracking-[0.18em] mb-2 sm:mb-4">
+          <span class="sm:hidden">Wisata &amp; VIP Jogja &bull; Sejak {site.founded_year}</span>
+          <span class="hidden sm:inline">{site.brand_name} &bull; Tepercaya Sejak {site.founded_year}</span>
+        </p>
+        <h1 class="font-display font-extrabold text-white text-[1.7rem] sm:text-5xl lg:text-[3.35rem] leading-[1.15] tracking-tight">
+          {site.hero_title}
+        </h1>
+        <p class="text-slate-200 text-sm sm:text-lg leading-relaxed mt-3 sm:mt-5 max-w-xl">
+          Liburan santai &amp; kunjungan VIP di Yogyakarta tanpa ribet. Armada bersih, driver ramah hafal rute wisata, jemput di Bandara YIA, Stasiun, atau Hotel.
+        </p>
+
+        <!-- Tourism destination chips (inviting, less stiff) -->
+        <div class="flex flex-wrap gap-1.5 sm:gap-2 mt-4">
+          {['Borobudur', 'Prambanan', 'Lava Tour Merapi', 'Malioboro'].map((spot) => (
+            <span class="rounded-full bg-amber-400/15 border border-amber-300/30 px-2.5 py-1 text-[11px] sm:text-xs font-medium text-amber-100">
+              {spot}
+            </span>
+          ))}
+        </div>
+
+        <!-- 2-column button grid on mobile -->
+        <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3.5 mt-6 sm:mt-8">
+          <button
+            type="button"
+            data-open-booking
+            data-booking-source="general"
+            data-booking-item="Konsultasi & Booking VIP Yogyakarta"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-emerald-wa hover:bg-emerald-wa-hover text-white font-bold text-xs sm:text-base px-3 sm:px-6 py-3 sm:py-3.5 shadow-[0_10px_24px_rgba(21,128,61,0.35)] transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Pesan WhatsApp
+          </button>
+          <a
+            href="/sewa-kendaraan"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/12 hover:bg-white/22 text-white border border-white/30 font-semibold text-xs sm:text-base px-3 sm:px-6 py-3 sm:py-3.5 backdrop-blur-sm transition-colors whitespace-nowrap"
+          >
+            Lihat Armada
+          </a>
+        </div>
+
+        <div class="mt-6 sm:mt-9 flex flex-wrap items-center gap-x-5 gap-y-2 text-[11.5px] sm:text-sm text-slate-200 font-medium">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+            Include Driver + BBM
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+            Admin 24/7
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+            Garansi Driver
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST METRICS BAR (warm light surface on mobile for airy tourism feel) -->
+  <section class="bg-[#FDFBF7] sm:bg-navy border-y border-amber-200/60 sm:border-white/10">
+    <div class="container-vip py-5 sm:py-7 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 text-center">
+      <div class="rounded-xl bg-white sm:bg-transparent border border-amber-200/50 sm:border-0 py-3 px-2 sm:p-0 shadow-sm sm:shadow-none">
+        <div class="font-display font-extrabold text-gold-dark sm:text-gold-light text-xl sm:text-3xl tabular-nums">
+          {site.founded_year}
+        </div>
+        <div class="text-[11px] sm:text-sm text-slate-body sm:text-slate-300 mt-0.5">Berdiri &amp; Berpengalaman</div>
+      </div>
+      <div class="rounded-xl bg-white sm:bg-transparent border border-amber-200/50 sm:border-0 py-3 px-2 sm:p-0 shadow-sm sm:shadow-none">
+        <div class="font-display font-extrabold text-navy sm:text-white text-xl sm:text-3xl tabular-nums">
+          24 Jam
+        </div>
+        <div class="text-[11px] sm:text-sm text-slate-body sm:text-slate-300 mt-0.5">Reservasi &amp; Admin</div>
+      </div>
+      <div class="rounded-xl bg-white sm:bg-transparent border border-amber-200/50 sm:border-0 py-3 px-2 sm:p-0 shadow-sm sm:shadow-none">
+        <div class="font-display font-extrabold text-navy sm:text-white text-xl sm:text-3xl tabular-nums">
+          {fleet.length}+
+        </div>
+        <div class="text-[11px] sm:text-sm text-slate-body sm:text-slate-300 mt-0.5">Armada VIP &amp; Grup</div>
+      </div>
+      <div class="rounded-xl bg-white sm:bg-transparent border border-amber-200/50 sm:border-0 py-3 px-2 sm:p-0 shadow-sm sm:shadow-none">
+        <div class="font-display font-extrabold text-navy sm:text-white text-xl sm:text-3xl">
+          Gratis
+        </div>
+        <div class="text-[11px] sm:text-sm text-slate-body sm:text-slate-300 mt-0.5">Garansi Driver</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTRO STATEMENT -->
+  <section class="py-16 lg:py-20 bg-white">
+    <div class="container-vip grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <div class="lg:col-span-5">
+        <p class="text-gold-dark font-bold text-xs uppercase tracking-[0.16em] mb-2">
+          Profil Singkat
+        </p>
+        <h2 class="font-display font-extrabold text-navy text-2xl sm:text-3xl lg:text-4xl leading-tight">
+          {site.intro_heading}
+        </h2>
+      </div>
+      <div class="lg:col-span-7">
+        <p class="text-slate-body text-base sm:text-lg leading-relaxed">
+          {site.intro_body}
+        </p>
+        <div class="mt-6 flex flex-wrap gap-4">
+          <a href="/tentang-kami" class="text-sm font-bold text-navy hover:text-gold-dark underline underline-offset-4">
+            Pelajari Komitmen &amp; Garansi Kami &rarr;
+          </a>
+          <a href={waHero} target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-emerald-wa hover:underline underline-offset-4">
+            Tanya Jadwal Unit Tersedia
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FLEET CATALOG SECTION -->
+  <section class="py-16 lg:py-20 bg-mist border-y border-line/70">
+    <div class="container-vip">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+        <div>
+          <p class="text-gold-dark font-bold text-xs uppercase tracking-[0.16em] mb-2">
+            Armada Pilihan
+          </p>
+          <h2 class="font-display font-extrabold text-navy text-2xl sm:text-4xl">
+            Sewa Mobil dan Bus Yogyakarta
+          </h2>
+          <p class="text-slate-body text-sm sm:text-base mt-2">
+            {site.seasonal_pricing_active && site.seasonal_banner_text
+              ? site.seasonal_banner_text
+              : 'Tarif transparan dalam kota Yogyakarta • Include Driver + BBM | Exclude Parkir'}
+          </p>
+        </div>
+        <a
+          href="/sewa-kendaraan"
+          class="inline-flex items-center justify-center rounded-xl border border-navy/20 bg-white hover:bg-navy hover:text-white text-navy font-semibold text-sm px-5 py-2.5 transition-colors shrink-0"
+        >
+          Semua Armada &amp; Filter &rarr;
+        </a>
+      </div>
+
+      <div class="flex items-center justify-between sm:hidden mb-3 text-xs font-semibold text-gold-dark">
+        <span>Geser ke samping untuk lihat semua ({fleet.length} unit)</span>
+        <span aria-hidden="true">&rarr;</span>
+      </div>
+
+      <div class="flex overflow-x-auto snap-x snap-mandatory gap-3.5 pb-2 -mx-5 px-5 sm:mx-0 sm:px-0 sm:pb-0 sm:overflow-visible sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-6 items-stretch">
+        {fleet.map((item) => (
+          <div class="shrink-0 w-[68vw] max-w-[260px] snap-start sm:w-auto sm:max-w-none flex flex-col">
+            <FleetCard item={item} compact={true} />
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE US (Working Native Accordion) -->
+  <section class="py-16 lg:py-20 bg-white">
+    <div class="container-vip grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+      <div class="lg:col-span-5">
+        <p class="text-gold-dark font-bold text-xs uppercase tracking-[0.16em] mb-2">
+          Standar Pelayanan
+        </p>
+        <h2 class="font-display font-extrabold text-navy text-2xl sm:text-4xl leading-tight">
+          Mengapa Memilih Kami?
+        </h2>
+        <p class="text-slate-body text-base leading-relaxed mt-4">
+          {site.about_guarantee}
+        </p>
+        <div class="mt-6">
+          <a
+            href="/tentang-kami"
+            class="inline-flex items-center gap-2 rounded-xl bg-navy hover:bg-navy-mid text-white font-semibold text-sm px-5 py-3 transition-colors"
+          >
+            Lihat 9 Keunggulan Lengkap
+          </a>
+        </div>
+      </div>
+      <div class="lg:col-span-7">
+        <Accordion items={features} openFirst={true} />
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED TOUR PACKAGE -->
+  {featuredPkg && (
+    <section class="py-16 lg:py-20 bg-navy text-white">
+      <div class="container-vip grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-6">
+          <div class="rounded-2xl overflow-hidden shadow-2xl aspect-[16/10] bg-navy-mid">
+            <img
+              src={featuredPkg.image_url || '/uploads/dest-prambanan.webp'}
+              alt={featuredPkg.title}
+              width="750"
+              height="500"
+              loading="lazy"
+              class="w-full h-full object-cover"
+            />
+          </div>
+        </div>
+        <div class="lg:col-span-6">
+          <p class="text-gold-light font-bold text-xs uppercase tracking-[0.16em] mb-2">
+            Paket Wisata Populer
+          </p>
+          <h2 class="font-display font-extrabold text-white text-2xl sm:text-4xl leading-tight">
+            {featuredPkg.title}
+          </h2>
+          <p class="text-slate-300 text-base leading-relaxed mt-4">
+            {featuredPkg.summary}
+          </p>
+          <div class="grid grid-cols-2 gap-3 mt-6 text-sm text-slate-200">
+            {featuredPkg.includes.slice(0, 4).map((inc) => (
+              <div class="flex items-start gap-2">
+                <svg class="w-4 h-4 text-gold-light shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>{inc}</span>
+              </div>
+            ))}
+          </div>
+          {featuredPkg.price_tiers.length > 0 && (
+            <div class="mt-6 text-sm text-slate-300">
+              Mulai dari{' '}
+              <strong class="text-gold-light font-display text-xl tabular-nums">
+                {formatRupiah(Math.min(...featuredPkg.price_tiers.map((t) => t.price_per_pax)))}
+              </strong>{' '}
+              / pax
+            </div>
+          )}
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 sm:gap-3 mt-7">
+            <a
+              href="/paket-wisata"
+              class="w-full sm:w-auto inline-flex items-center justify-center rounded-xl bg-gold hover:bg-gold-light text-navy font-bold text-xs sm:text-sm px-3 sm:px-6 py-3 transition-colors text-center"
+            >
+              Itinerary &amp; Harga
+            </a>
+            <button
+              type="button"
+              data-open-booking
+              data-booking-source="package"
+              data-booking-package-id={String(featuredPkg.id)}
+              data-booking-item={featuredPkg.title}
+              class="w-full sm:w-auto inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold text-xs sm:text-sm px-3 sm:px-6 py-3 transition-colors cursor-pointer"
+            >
+              Tanya Paket
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- DESTINATIONS SHOWCASE -->
+  <section class="py-16 lg:py-20 bg-mist">
+    <div class="container-vip">
+      <div class="max-w-2xl mb-10">
+        <p class="text-gold-dark font-bold text-xs uppercase tracking-[0.16em] mb-2">
+          Eksplor Yogyakarta
+        </p>
+        <h2 class="font-display font-extrabold text-navy text-2xl sm:text-4xl">
+          Destinasi Wisata Favorit
+        </h2>
+        <p class="text-slate-body text-sm sm:text-base mt-2">
+          Jelajahi ikon budaya, alam, hingga pantai Yogyakarta dengan perjalanan yang nyaman dan terjadwal rapi.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+        {destinations.slice(0, 8).map((d) => (
+          <figure class="group relative rounded-2xl overflow-hidden aspect-[4/3] bg-navy-mid shadow-sm">
+            <img
+              src={d.image_url}
+              alt={`${d.name} — Destinasi Wisata Jogja`}
+              width="750"
+              height="500"
+              loading="lazy"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#071529]/85 via-[#071529]/15 to-transparent" aria-hidden="true"></div>
+            <figcaption class="absolute bottom-0 inset-x-0 p-4">
+              <div class="text-[11px] font-semibold text-gold-light uppercase tracking-wider">
+                {d.category}
+              </div>
+              <div class="font-display font-bold text-white text-sm sm:text-base leading-snug">
+                {d.name}
+              </div>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS (only renders once admin activates real customer quotes) -->
+  {testimonials.length > 0 && (
+    <section class="py-16 lg:py-20 bg-white border-t border-line/70">
+      <div class="container-vip">
+        <div class="text-center max-w-xl mx-auto mb-10">
+          <p class="text-gold-dark font-bold text-xs uppercase tracking-[0.16em] mb-2">
+            Kata Pelanggan
+          </p>
+          <h2 class="font-display font-extrabold text-navy text-2xl sm:text-4xl">
+            Pengalaman Bersama Kami
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {testimonials.map((t) => (
+            <blockquote class="rounded-2xl bg-mist border border-line p-6 flex flex-col">
+              <div class="text-gold text-sm tracking-wider mb-3" aria-label={`Rating ${t.rating} dari 5`}>
+                {'★'.repeat(t.rating)}
+              </div>
+              <p class="text-slate-body text-sm leading-relaxed flex-1">&ldquo;{t.quote}&rdquo;</p>
+              <footer class="mt-5 pt-4 border-t border-line">
+                <div class="font-display font-bold text-navy text-sm">{t.customer_name}</div>
+                {t.customer_role && <div class="text-xs text-slate-body">{t.customer_role}</div>}
+              </footer>
+            </blockquote>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- FINAL CTA -->
+  <section class="py-16 lg:py-20 bg-white border-t border-line/70">
+    <div class="container-vip">
+      <div class="rounded-3xl bg-gradient-to-br from-navy to-navy-mid px-6 sm:px-12 py-12 sm:py-16 text-center text-white shadow-xl">
+        <p class="text-gold-light font-bold text-xs uppercase tracking-[0.18em] mb-3">
+          Reservasi 24 Jam
+        </p>
+        <h2 class="font-display font-extrabold text-2xl sm:text-4xl max-w-3xl mx-auto leading-tight">
+          {site.cta_heading}
+        </h2>
+        <p class="text-slate-300 text-sm sm:text-base mt-4 max-w-xl mx-auto">
+          Hubungi tim {site.brand_name} untuk pengecekan ketersediaan unit, penawaran instansi, atau penyusunan itinerary wisata custom.
+        </p>
+        <div class="mt-8 grid grid-cols-2 sm:flex sm:flex-wrap items-center justify-center gap-2.5 sm:gap-4 max-w-lg mx-auto">
+          <button
+            type="button"
+            data-open-booking
+            data-booking-source="general"
+            data-booking-item="Booking / Konsultasi dari Beranda"
+            class="w-full sm:w-auto inline-flex items-center justify-center rounded-xl bg-emerald-wa hover:bg-emerald-wa-hover text-white font-bold text-xs sm:text-base px-3 sm:px-7 py-3 sm:py-3.5 shadow-lg transition-colors cursor-pointer"
+          >
+            Pesan Sekarang
+          </button>
+          <a
+            href={`tel:${site.phone_primary.replace(/[^0-9+]/g, '')}`}
+            class="w-full sm:w-auto inline-flex items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/25 font-semibold text-xs sm:text-base px-3 sm:px-7 py-3 sm:py-3.5 transition-colors tabular-nums"
+          >
+            Hubungi Kami
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

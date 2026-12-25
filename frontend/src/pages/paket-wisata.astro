@@ -1,0 +1,226 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSite, getPackages, getDestinations, formatRupiah } from '../lib/api';
+
+const [site, pkgRes, destRes] = await Promise.all([getSite(), getPackages(), getDestinations()]);
+const packages = pkgRes.items;
+const destinations = destRes.items.slice(0, 4);
+
+const tripSchema = packages.map((p) => ({
+  '@context': 'https://schema.org',
+  '@type': 'TouristTrip',
+  name: p.title,
+  description: p.summary,
+  touristType: 'Leisure & Corporate Travelers',
+  provider: {
+    '@type': 'AutoRental',
+    name: site.brand_name,
+  },
+}));
+---
+
+<BaseLayout
+  title={`Paket Wisata Jogja — ${site.brand_name}`}
+  description="Paket Wisata Yogyakarta dari Agni B Trans Jogja: Lava Tour Merapi, Candi Prambanan, Puncak Becici, Hutan Pinus, Keraton & Tamansari lengkap dengan itinerary dan harga per pax."
+  site={site}
+  canonicalPath="/paket-wisata"
+  extraSchema={tripSchema}
+>
+  <section class="bg-navy text-white py-14 sm:py-16">
+    <div class="container-vip">
+      <p class="text-gold-light font-bold text-xs uppercase tracking-[0.16em] mb-2">
+        Tour &amp; Perjalanan Wisata
+      </p>
+      <h1 class="font-display font-extrabold text-3xl sm:text-5xl">
+        Paket Wisata Jogja
+      </h1>
+      <p class="text-slate-300 text-base sm:text-lg mt-4 max-w-2xl leading-relaxed">
+        Nikmati liburan tanpa ribet di Yogyakarta dengan itinerary rapi, armada nyaman, Jeep Merapi, hotel pilihan, serta pemandu berpengalaman.
+      </p>
+    </div>
+  </section>
+
+  <!-- Highlight Destination Strip -->
+  <section class="bg-white border-b border-line py-8">
+    <div class="container-vip grid grid-cols-2 md:grid-cols-4 gap-4">
+      {destinations.map((d) => (
+        <figure class="rounded-xl overflow-hidden aspect-[16/10] relative bg-mist">
+          <img
+            src={d.image_url}
+            alt={d.name}
+            width="750"
+            height="500"
+            loading="lazy"
+            class="w-full h-full object-cover"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-navy/80 to-transparent" aria-hidden="true"></div>
+          <figcaption class="absolute bottom-2.5 left-3 text-white font-display font-bold text-sm">
+            {d.name}
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+  </section>
+
+  <section class="py-12 sm:py-16 bg-mist">
+    <div class="container-vip space-y-12">
+      {packages.length === 0 ? (
+        <div class="rounded-2xl bg-white border border-line p-10 text-center text-slate-body">
+          Belum ada paket wisata aktif. Silakan hubungi WhatsApp kami untuk itinerary custom.
+        </div>
+      ) : (
+        packages.map((pkg) => (
+          <article class="rounded-3xl bg-white border border-line overflow-hidden shadow-sm">
+            <div class="bg-navy text-white p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div class="lg:col-span-8">
+                <span class="inline-block rounded-full bg-gold text-navy font-bold text-xs px-3 py-1 mb-3">
+                  {pkg.duration_label}
+                </span>
+                <h2 class="font-display font-extrabold text-2xl sm:text-4xl">
+                  {pkg.title}
+                </h2>
+                <p class="text-slate-300 mt-3 text-sm sm:text-base leading-relaxed max-w-2xl">
+                  {pkg.summary}
+                </p>
+              </div>
+              <div class="lg:col-span-4 lg:text-right">
+                <button
+                  type="button"
+                  data-open-booking
+                  data-booking-source="package"
+                  data-booking-package-id={String(pkg.id)}
+                  data-booking-item={pkg.title}
+                  class="inline-flex items-center justify-center rounded-xl bg-emerald-wa hover:bg-emerald-wa-hover text-white font-bold text-sm sm:text-base px-6 py-3.5 shadow-lg transition-colors cursor-pointer"
+                >
+                  Info dan Pemesanan
+                </button>
+              </div>
+            </div>
+
+            <div class="p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <!-- Itinerary Timeline -->
+              <div class="lg:col-span-7">
+                <h3 class="font-display font-bold text-navy text-xl mb-6">
+                  Itinerary Perjalanan
+                </h3>
+                <div class="space-y-6">
+                  {pkg.itineraries.map((day) => (
+                    <div class="relative pl-6 border-l-2 border-gold/60">
+                      <span class="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-navy border-2 border-gold" aria-hidden="true"></span>
+                      <div class="text-xs font-bold uppercase tracking-wider text-gold-dark">
+                        Hari ke-{day.day_number}
+                      </div>
+                      <h4 class="font-display font-bold text-navy text-lg mt-0.5 mb-2.5">
+                        {day.day_title}
+                      </h4>
+                      <ul class="space-y-1.5 text-sm text-slate-body">
+                        {day.items.map((act) => (
+                          <li class="flex items-start gap-2">
+                            <span class="w-1.5 h-1.5 rounded-full bg-navy/40 shrink-0 mt-2"></span>
+                            <span>{act}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <!-- Price Table & Include/Exclude -->
+              <div class="lg:col-span-5 space-y-6">
+                {pkg.price_tiers.length > 0 && (
+                  <div class="rounded-2xl border border-line bg-mist p-5">
+                    <h3 class="font-display font-bold text-navy text-lg mb-3">
+                      Harga {pkg.title}
+                    </h3>
+                    <div class="table-scroll">
+                      <table class="w-full text-sm">
+                        <caption class="sr-only">Daftar harga per pax untuk {pkg.title}</caption>
+                        <thead>
+                          <tr class="border-b border-line text-left text-xs uppercase tracking-wider text-slate-body">
+                            <th scope="col" class="py-2 pr-3 font-bold">Jumlah Peserta</th>
+                            <th scope="col" class="py-2 text-right font-bold">Harga / Pax</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-line/80">
+                          {pkg.price_tiers.map((tier) => (
+                            <tr>
+                              <td class="py-2.5 pr-3 font-semibold text-ink">{tier.label}</td>
+                              <td class="py-2.5 text-right font-display font-bold text-navy tabular-nums">
+                                {formatRupiah(tier.price_per_pax)}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                )}
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                  <div class="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-5">
+                    <h3 class="font-display font-bold text-emerald-900 text-base mb-2.5">
+                      Include (Sudah Termasuk)
+                    </h3>
+                    <ul class="space-y-1.5 text-sm text-emerald-950">
+                      {pkg.includes.map((inc) => (
+                        <li class="flex items-start gap-2">
+                          <svg class="w-4 h-4 text-emerald-wa shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                          <span>{inc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div class="rounded-2xl border border-line bg-white p-5">
+                    <h3 class="font-display font-bold text-navy text-base mb-2.5">
+                      Exclude (Belum Termasuk)
+                    </h3>
+                    <ul class="space-y-1.5 text-sm text-slate-body">
+                      {pkg.excludes.map((exc) => (
+                        <li class="flex items-start gap-2">
+                          <span class="text-slate-400 font-bold leading-5">&ndash;</span>
+                          <span>{exc}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        ))
+      )}
+
+      {site.bank_account_no && (
+        <div class="rounded-2xl bg-navy text-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div class="flex items-center gap-4 flex-wrap">
+            {site.bank_name.toUpperCase().includes('BCA') && (
+              <div class="bg-white rounded-xl px-3.5 py-2 shrink-0">
+                <img src="/images/bca-logo.png" alt="Bank BCA" width="112" height="35" loading="lazy" class="h-7 w-auto object-contain" />
+              </div>
+            )}
+            <div>
+              <div class="text-gold-light font-bold text-xs uppercase tracking-[0.16em]">Pembayaran Booking Resmi</div>
+              <div class="font-display font-extrabold text-xl sm:text-2xl mt-0.5 tabular-nums tracking-wide">
+                {site.bank_name} {site.bank_account_no}
+              </div>
+              {site.bank_account_holder && (
+                <div class="text-sm text-slate-300 mt-0.5">a.n. {site.bank_account_holder}</div>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            data-open-booking
+            data-booking-source="package"
+            data-booking-item="Konsultasi & Custom Paket Wisata Jogja"
+            class="inline-flex items-center justify-center rounded-xl bg-gold hover:bg-gold-light text-navy font-bold text-sm px-6 py-3 transition-colors cursor-pointer shrink-0"
+          >
+            Request Custom Itinerary
+          </button>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

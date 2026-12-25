@@ -1,0 +1,212 @@
+---
+import type { SiteSettings } from '../lib/api';
+import { buildWhatsAppURL } from '../lib/api';
+
+interface Props {
+  site: SiteSettings;
+}
+
+const { site } = Astro.props;
+const year = new Date().getFullYear();
+const waLink = buildWhatsAppURL(site.whatsapp_number, `Halo ${site.brand_name}, saya ingin tanya layanan transportasi.`);
+const isBCA = (site.bank_name || '').toUpperCase().includes('BCA');
+---
+
+<footer class="bg-navy text-slate-200 mt-auto border-t-4 border-gold">
+  <div class="container-vip py-12 sm:py-16">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-10">
+      <!-- Brand, Address & Quick Call Buttons -->
+      <div class="lg:col-span-4 space-y-5">
+        <div class="flex items-center gap-3">
+          {site.logo_url && (
+            <img
+              src={site.logo_url}
+              alt={site.brand_name}
+              width="44"
+              height="34"
+              loading="lazy"
+              class="h-10 w-auto bg-white rounded-xl p-1.5 object-contain shadow-sm"
+            />
+          )}
+          <div>
+            <span class="block font-display font-extrabold text-white text-lg tracking-tight leading-tight">
+              {site.brand_name}
+            </span>
+            <span class="block text-xs text-gold-light font-medium">
+              VIP Car &amp; Tour &bull; Sejak {site.founded_year}
+            </span>
+          </div>
+        </div>
+
+        <p class="text-sm text-slate-300 leading-relaxed flex items-start gap-2.5">
+          <svg class="w-4 h-4 text-gold-light shrink-0 mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>{site.address}</span>
+        </p>
+
+        <!-- 2-Column Clickable Phone Cards on Mobile -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <a
+            href={`tel:${site.phone_primary.replace(/[^0-9+]/g, '')}`}
+            class="rounded-xl bg-white/8 hover:bg-white/14 border border-white/12 px-3 py-2.5 transition-colors text-center sm:text-left"
+          >
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-gold-light">Telepon / WA</span>
+            <span class="block text-xs sm:text-[13px] font-bold text-white tabular-nums mt-0.5">{site.phone_primary}</span>
+          </a>
+          {site.phone_secondary && (
+            <a
+              href={`tel:${site.phone_secondary.replace(/[^0-9+]/g, '')}`}
+              class="rounded-xl bg-white/8 hover:bg-white/14 border border-white/12 px-3 py-2.5 transition-colors text-center sm:text-left"
+            >
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Alternatif</span>
+              <span class="block text-xs sm:text-[13px] font-bold text-white tabular-nums mt-0.5">{site.phone_secondary}</span>
+            </a>
+          )}
+        </div>
+
+        {site.email && (
+          <a href={`mailto:${site.email}`} class="inline-flex items-center gap-2 text-xs text-slate-300 hover:text-gold-light transition-colors">
+            <svg class="w-4 h-4 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>
+            {site.email}
+          </a>
+        )}
+      </div>
+
+      <!-- Navigation Columns (2-col on mobile!) -->
+      <div class="lg:col-span-4 grid grid-cols-2 gap-6">
+        <div>
+          <h3 class="font-display font-bold text-white text-xs uppercase tracking-[0.14em] mb-3.5 text-gold-light">
+            Layanan
+          </h3>
+          <ul class="space-y-2.5 text-sm">
+            <li><a href="/sewa-kendaraan" class="text-slate-300 hover:text-white transition-colors">Sewa Mobil Jogja</a></li>
+            <li><a href="/paket-wisata" class="text-slate-300 hover:text-white transition-colors">Paket Wisata Jogja</a></li>
+            <li><a href="/sewa-kendaraan#airport-transfer" class="text-slate-300 hover:text-white transition-colors">Airport Transfer</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-display font-bold text-white text-xs uppercase tracking-[0.14em] mb-3.5 text-gold-light">
+            Perusahaan
+          </h3>
+          <ul class="space-y-2.5 text-sm mb-4">
+            <li><a href="/tentang-kami" class="text-slate-300 hover:text-white transition-colors">Tentang Kami</a></li>
+            <li><a href="/kontak" class="text-slate-300 hover:text-white transition-colors">Kontak &amp; Peta</a></li>
+          </ul>
+          <div class="flex items-center gap-2">
+            <a
+              href={waLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="WhatsApp"
+              class="w-9 h-9 rounded-lg bg-white/10 hover:bg-emerald-wa text-white grid place-items-center transition-colors"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.29-1.39a9.9 9.9 0 0 0 4.75 1.21h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2Zm5.8 14.06c-.24.69-1.42 1.31-1.97 1.39-.51.08-1.15.11-1.86-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.9-4.29-5.05-4.49-.15-.2-1.2-1.6-1.2-3.05 0-1.45.76-2.16 1.03-2.46.27-.29.59-.37.78-.37h.56c.18 0 .42-.07.66.5.24.58.83 2.02.9 2.17.07.15.12.32.02.51-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.77 1.27 1.65 2.05 1.13 1.01 2.08 1.32 2.38 1.47.29.15.46.12.63-.07.17-.2.73-.85.93-1.14.2-.29.39-.24.66-.15.27.1 1.71.81 2 .95.29.15.49.22.56.34.07.12.07.7-.17 1.39Z" /></svg>
+            </a>
+            {site.instagram_url && (
+              <a
+                href={site.instagram_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Instagram"
+                class="w-9 h-9 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-white grid place-items-center transition-colors"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4.5" /><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" /></svg>
+              </a>
+            )}
+            {site.facebook_url && (
+              <a
+                href={site.facebook_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Facebook"
+                class="w-9 h-9 rounded-lg bg-white/10 hover:bg-gold hover:text-navy text-white grid place-items-center transition-colors"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 9h3V5h-3c-2.2 0-4 1.8-4 4v2H7v4h3v7h4v-7h3l1-4h-4V9c0-.6.4-1 1-1Z" /></svg>
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <!-- Official Payment Card with BCA Logo & Copy Button -->
+      <div class="lg:col-span-4">
+        {site.bank_account_no && (
+          <div class="rounded-2xl bg-white text-ink p-5 shadow-[0_14px_34px_rgba(0,0,0,0.22)]">
+            <div class="flex items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+              <div>
+                <div class="text-[10.5px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                  Pembayaran Booking
+                </div>
+                <div class="text-xs text-slate-body mt-0.5">Transfer Bank Resmi</div>
+              </div>
+              {isBCA ? (
+                <img
+                  src="/images/bca-logo.png"
+                  alt="Bank BCA"
+                  width="112"
+                  height="35"
+                  loading="lazy"
+                  class="h-7 w-auto object-contain shrink-0"
+                />
+              ) : (
+                <span class="font-display font-extrabold text-navy text-base">{site.bank_name}</span>
+              )}
+            </div>
+
+            <div class="pt-3.5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold text-slate-500">Nomor Rekening {site.bank_name}</div>
+                <div class="font-display font-extrabold text-navy text-xl sm:text-[1.35rem] tracking-wider tabular-nums mt-0.5">
+                  {site.bank_account_no}
+                </div>
+                {site.bank_account_holder && (
+                  <div class="text-xs text-slate-600 mt-0.5">a.n. {site.bank_account_holder}</div>
+                )}
+              </div>
+              <button
+                type="button"
+                data-copy-rek={site.bank_account_no}
+                class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-navy hover:bg-navy-mid text-white text-xs font-bold px-3.5 py-2.5 transition-colors cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Salin</span>
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-3 pt-2.5 border-t border-slate-100">
+              Mohon konfirmasi bukti transfer ke WhatsApp admin resmi kami.
+            </p>
+          </div>
+        )}
+      </div>
+    </div>
+
+    <div class="mt-10 pt-6 pb-16 sm:pb-0 sm:pr-20 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <div>Copyright &copy; {year} {site.brand_name}. All rights reserved.</div>
+      <div>Layanan Transportasi VIP &amp; Paket Wisata Yogyakarta</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-rek]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const val = btn.dataset.copyRek || '';
+      const label = btn.querySelector('span');
+      try {
+        await navigator.clipboard.writeText(val);
+        if (label) {
+          const prev = label.textContent;
+          label.textContent = 'Tersalin ✓';
+          btn.classList.add('bg-emerald-wa');
+          btn.classList.remove('bg-navy');
+          setTimeout(() => {
+            label.textContent = prev;
+            btn.classList.remove('bg-emerald-wa');
+            btn.classList.add('bg-navy');
+          }, 1800);
+        }
+      } catch {
+        // Silent fallback
+      }
+    });
+  });
+</script>

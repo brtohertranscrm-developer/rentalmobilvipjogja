@@ -1,0 +1,177 @@
+package templates
+
+import (
+	"fmt"
+	"strings"
+	"rentalmobilvipjogja/backend/internal/models"
+)
+
+templ PackagesPage(pkgs []models.TourPackage, edit *models.TourPackage, csrfToken string, userName string, flashMsg string, flashKind string) {
+	@Layout("Paket Wisata", "packages", csrfToken, userName, flashMsg, flashKind) {
+		<div class="page-header">
+			<div>
+				<h1>Kelola Paket Wisata</h1>
+				<p class="page-subtitle">Atur paket tour, itinerary per hari, fasilitas include/exclude, dan tier harga per pax.</p>
+			</div>
+		</div>
+
+		<details class="form-disclosure" open data-mobile-collapse?={ edit == nil || edit.ID == 0 }>
+			<summary>
+				<span>
+					if edit != nil && edit.ID > 0 {
+						Edit Paket: { edit.Title }
+					} else {
+						Tambah Paket Wisata Baru
+					}
+				</span>
+				<span class="summary-badge">
+					if edit != nil && edit.ID > 0 {
+						Mode Edit
+					} else {
+						Buka / Tutup
+					}
+				</span>
+			</summary>
+			<div class="disclosure-body">
+				<form method="post" action="/admin/packages/save">
+					<input type="hidden" name="csrf_token" value={ csrfToken }/>
+					if edit != nil && edit.ID > 0 {
+						<input type="hidden" name="id" value={ fmt.Sprintf("%d", edit.ID) }/>
+					}
+					<div class="form-grid">
+						<label class="field">
+							Judul Paket
+							<input type="text" name="title" required value={ pkgTitle(edit) } placeholder="Paket Wisata Jogja 3 Hari 2 Malam"/>
+						</label>
+						<label class="field">
+							Durasi
+							<input type="text" name="duration_label" required value={ pkgDuration(edit) } placeholder="3 Hari 2 Malam"/>
+						</label>
+						<label class="field">
+							Slug URL (opsional)
+							<input type="text" name="slug" value={ pkgSlug(edit) } placeholder="otomatis-dari-judul"/>
+						</label>
+						<label class="field">
+							Urutan Tampil
+							<input type="number" name="sort_order" value={ fmt.Sprintf("%d", pkgOrder(edit)) }/>
+						</label>
+						<label class="field col-span-2">
+							Ringkasan Paket
+							<textarea name="summary">{ pkgSummary(edit) }</textarea>
+						</label>
+						<label class="field col-span-2">
+							Foto Sampul Paket
+							<div class="upload-widget">
+								<img id="pkg_image_url-preview" src={ pkgImg(edit) } alt="Preview paket" style={ previewStyle(pkgImg(edit)) }/>
+								<input id="pkg_image_url" type="text" name="image_url" value={ pkgImg(edit) }/>
+								<input type="file" accept="image/*" data-upload-target="pkg_image_url"/>
+								<span id="pkg_image_url-status" class="page-subtitle"></span>
+							</div>
+						</label>
+						<label class="field">
+							Include (1 baris = 1 item)
+							<textarea name="includes_lines" style="min-height:110px;">{ pkgInc(edit) }</textarea>
+						</label>
+						<label class="field">
+							Exclude (1 baris = 1 item)
+							<textarea name="excludes_lines" style="min-height:110px;">{ pkgExc(edit) }</textarea>
+						</label>
+						<label class="field col-span-2">
+							Tier Harga per Pax (format: <code>pax | harga | label</code>, 1 baris = 1 tier)
+							<textarea name="tiers_lines" style="min-height:120px;font-family:monospace;" placeholder="2 | 2800000 | 2 pax&#10;3 | 2400000 | 3 pax">{ pkgTiers(edit) }</textarea>
+						</label>
+						<label class="field col-span-2">
+							Itinerary per Hari (awali hari baru dengan <code># Judul Hari</code>, lalu baris berikutnya kegiatan)
+							<textarea name="itinerary_text" style="min-height:200px;font-family:monospace;" placeholder="# Penjemputan &amp; Wisata Alam&#10;Penjemputan Bandara / Stasiun&#10;Wisata Hutan Pinus&#10;# Lava Tour Merapi &amp; Prambanan&#10;Jeep Lava Tour Merapi">{ pkgItineraryText(edit) }</textarea>
+						</label>
+						<label class="checkbox-row col-span-2">
+							<input type="checkbox" name="is_active" value="1" checked?={ pkgActive(edit) }/>
+							Tampilkan Paket ini di Website Publik
+						</label>
+					</div>
+					<div class="actions-row" style="margin-top:16px;">
+						<button type="submit" class="btn btn-primary">Simpan Paket</button>
+						if edit != nil && edit.ID > 0 {
+							<a href="/admin/packages" class="btn btn-secondary">Batal Edit</a>
+						}
+					</div>
+				</form>
+			</div>
+		</details>
+
+		<div class="card">
+			<h2>Daftar Paket Wisata</h2>
+			<div class="table-wrap">
+				<table class="responsive-cards">
+					<thead>
+						<tr><th>Foto</th><th>Paket</th><th>Durasi</th><th>Tier Harga</th><th>Status</th><th>Aksi</th></tr>
+					</thead>
+					<tbody>
+						for _, p := range pkgs {
+							<tr>
+								<td class="cell-media">
+									if p.ImageURL != "" {
+										<img class="thumb" src={ p.ImageURL } alt={ p.Title }/>
+									}
+								</td>
+								<td data-label="Paket"><strong>{ p.Title }</strong><div class="page-subtitle">{ fmt.Sprintf("%d hari itinerary", len(p.Itineraries)) }</div></td>
+								<td data-label="Durasi">{ p.DurationLabel }</td>
+								<td data-label="Tier Harga">{ fmt.Sprintf("%d tier", len(p.PriceTiers)) }</td>
+								<td data-label="Status">
+									if p.IsActive {
+										<span class="badge badge-green">Aktif</span>
+									} else {
+										<span class="badge badge-gray">Draft</span>
+									}
+								</td>
+								<td>
+									<div class="actions-row">
+										<a href={ templ.SafeURL(fmt.Sprintf("/admin/packages?edit=%d", p.ID)) } class="btn btn-secondary btn-sm">Edit</a>
+										<form method="post" action="/admin/packages/delete" onsubmit="return confirm('Hapus paket ini?');">
+											<input type="hidden" name="csrf_token" value={ csrfToken }/>
+											<input type="hidden" name="id" value={ fmt.Sprintf("%d", p.ID) }/>
+											<button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+										</form>
+									</div>
+								</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</div>
+	}
+}
+
+func pkgTitle(p *models.TourPackage) string { if p == nil { return "" }; return p.Title }
+func pkgSlug(p *models.TourPackage) string { if p == nil { return "" }; return p.Slug }
+func pkgDuration(p *models.TourPackage) string { if p == nil { return "" }; return p.DurationLabel }
+func pkgSummary(p *models.TourPackage) string { if p == nil { return "" }; return p.Summary }
+func pkgImg(p *models.TourPackage) string { if p == nil { return "" }; return p.ImageURL }
+func pkgOrder(p *models.TourPackage) int { if p == nil { return 1 }; return p.SortOrder }
+func pkgActive(p *models.TourPackage) bool { if p == nil { return true }; return p.IsActive }
+func pkgInc(p *models.TourPackage) string { if p == nil { return "" }; return strings.Join(p.Includes, "\n") }
+func pkgExc(p *models.TourPackage) string { if p == nil { return "" }; return strings.Join(p.Excludes, "\n") }
+
+func pkgTiers(p *models.TourPackage) string {
+	if p == nil {
+		return ""
+	}
+	var lines []string
+	for _, t := range p.PriceTiers {
+		lines = append(lines, fmt.Sprintf("%d | %d | %s", t.PaxCount, t.PricePerPax, t.Label))
+	}
+	return strings.Join(lines, "\n")
+}
+
+func pkgItineraryText(p *models.TourPackage) string {
+	if p == nil {
+		return ""
+	}
+	var lines []string
+	for _, it := range p.Itineraries {
+		lines = append(lines, "# "+it.DayTitle)
+		lines = append(lines, it.Items...)
+	}
+	return strings.Join(lines, "\n")
+}
